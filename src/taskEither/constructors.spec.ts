@@ -3,10 +3,10 @@ import { left, right } from "../either/constructors.js";
 import { task } from "../task/constructors.js";
 import {
 	fromEither,
+	fromPromise,
 	fromTask,
 	taskLeft,
 	taskRight,
-	tryCatch,
 } from "./constructors.js";
 
 describe("taskRight constructors", () => {
@@ -48,19 +48,17 @@ describe("taskRight constructors", () => {
 		});
 	});
 
-	describe("tryCatch", () => {
-		it("should create a right taskRight when promise resolves", async () => {
-			const te = tryCatch(() => Promise.resolve(42));
-
+	describe("fromPromise", () => {
+		it("should create a right when promise resolves", async () => {
+			const te = fromPromise(() => Promise.resolve(42));
 			expect((await te.run()).toResult()).toEqual(right(42).toResult());
 		});
 
 		it("should map a rejected value when onThrow is provided", async () => {
-			const te = tryCatch(
+			const te = fromPromise(
 				() => Promise.reject(new Error("async error")),
 				(err) => String(err),
 			);
-
 			expect((await te.run()).toResult()).toEqual(
 				left("Error: async error").toResult(),
 			);
@@ -68,14 +66,13 @@ describe("taskRight constructors", () => {
 
 		it("should preserve a rejected value when onThrow is omitted", async () => {
 			const error = { code: "async" };
-			const te = tryCatch(() => Promise.reject(error));
-
+			const te = fromPromise(() => Promise.reject(error));
 			expect((await te.run()).toResult()).toEqual(left(error).toResult());
 		});
 
 		it("should call the thunk only when run() is called", async () => {
 			const fn = vi.fn(() => Promise.resolve(1));
-			const te = tryCatch(fn, (err) => err);
+			const te = fromPromise(fn);
 			expect(fn).not.toHaveBeenCalled();
 			await te.run();
 			expect(fn).toHaveBeenCalledOnce();

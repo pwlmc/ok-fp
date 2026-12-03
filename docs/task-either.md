@@ -42,8 +42,8 @@ const fromE = TaskEither.fromEither(right(10)); // TaskEither<never, number>
 // Wrap a Task (always succeeds)
 const fromT = TaskEither.fromTask(task(5));   // TaskEither<never, number>
 
-// Safely wrap a Promise that may reject
-const safe = TaskEither.tryCatch(
+// Wrap a Promise-returning thunk that may reject
+const safe = TaskEither.fromPromise(
   () => fetch("/api/user").then((r) => r.json()),
   (err) => `Fetch failed: ${err}`,
 ); // TaskEither<string, unknown>
@@ -57,7 +57,7 @@ import { TaskEither, taskLeft, taskRight } from "ok-fp";
 type User = { id: string; name: string };
 
 const fetchUser = (id: string) =>
-  TaskEither.tryCatch(
+  TaskEither.fromPromise(
     () => fetch(`/api/users/${id}`).then((r) => r.json() as Promise<User>),
     (err) => `Fetch failed: ${err}`,
   );
@@ -168,26 +168,26 @@ TaskEither.fromTask(task(5));  // TaskEither<never, number> - always Right(5)
 
 ---
 
-#### TaskEither.tryCatch
+#### TaskEither.fromPromise
 
 ```ts
-TaskEither.tryCatch<T>(thunk: () => Promise<T>): TaskEither<unknown, T>
-TaskEither.tryCatch<T, E>(
+TaskEither.fromPromise<T>(thunk: () => Promise<T>): TaskEither<unknown, T>
+TaskEither.fromPromise<T, E>(
   thunk: () => Promise<T>,
   onThrow: (err: unknown) => E,
 ): TaskEither<E, T>
 ```
 
-Safely wrap a Promise-returning thunk that may reject. When `onThrow` is omitted, the rejected value is preserved as
-`unknown`. Provide `onThrow` to map it to a specific error type.
+Create a TaskEither from a lazy Promise-returning thunk. The thunk is not called until `.run()` is invoked. A
+rejection becomes `Left`: when `onThrow` is omitted the rejected value is preserved as `unknown`.
 
 ```ts
 import { TaskEither } from "ok-fp";
 
-TaskEither.tryCatch(() => fetch("/api/data").then((r) => r.json()));
+TaskEither.fromPromise(() => fetch("/api/data").then((r) => r.json()));
 // Right(data) or Left(unknown)
 
-TaskEither.tryCatch(
+TaskEither.fromPromise(
   () => fetch("/api/data").then((r) => r.json()),
   (err) => `Request failed: ${err}`,
 );
@@ -247,7 +247,7 @@ taskLeft("error").flatMap((x) => taskRight(x));   // resolves to Left("error")
 
 // Real-world: chain two async steps
 const fetchProfile = (id: string) =>
-  TaskEither.tryCatch(() => fetch(`/api/profile/${id}`).then((r) => r.json()), String);
+  TaskEither.fromPromise(() => fetch(`/api/profile/${id}`).then((r) => r.json()), String);
 
 taskRight("user-1").flatMap(fetchProfile);
 ```
