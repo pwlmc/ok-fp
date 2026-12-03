@@ -6,6 +6,19 @@ All notable changes to this project will be documented in this file.
 
 TBA
 
+## [0.9.0](https://github.com/pwlmc/okfp/compare/v0.8.0...v0.9.0) - 2026-12-03
+
+### Added
+
+- `Option.filter`, `Either.filterOrElse`, `Validation.filterOrElse`, and `TaskEither.filterOrElse` accept a type guard
+  and narrow the contained type.
+
+### Changed
+
+- `filterOrElse` callbacks (`onLeft`, `onInvalid`) receive the rejected value.
+- `filterOrElse` widens the error type to `E | F`, where `F` is the type returned by the callback. Previously the
+  callback had to return `E`.
+
 ## [0.8.0](https://github.com/pwlmc/okfp/compare/v0.7.0...v0.8.0) - 2026-12-03
 
 ### Added

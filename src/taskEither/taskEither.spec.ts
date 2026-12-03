@@ -4,6 +4,46 @@ import { taskLeft, taskRight } from "./constructors.js";
 import type { TaskEither } from "./taskEither.js";
 
 describe("filterOrElse", () => {
+	it("should narrow the right type with a type guard", async () => {
+		const te: TaskEither<string, string> = taskRight<
+			string | undefined,
+			string
+		>("a").filterOrElse(
+			(v): v is string => v !== undefined,
+			() => "missing",
+		);
+		expect((await te.run()).toResult()).toEqual(right("a").toResult());
+	});
+
+	it("should narrow the right type with an inferred type predicate", async () => {
+		const te: TaskEither<string, string> = taskRight<
+			string | undefined,
+			string
+		>(undefined).filterOrElse(
+			(v) => v !== undefined,
+			() => "missing",
+		);
+		expect((await te.run()).toResult()).toEqual(left("missing").toResult());
+	});
+
+	it("should pass the right value to onLeft", async () => {
+		const te = taskRight(2).filterOrElse(
+			(n) => n > 3,
+			(n) => `${n} is too small`,
+		);
+		expect((await te.run()).toResult()).toEqual(
+			left("2 is too small").toResult(),
+		);
+	});
+
+	it("should widen the left type to include the onLeft error", async () => {
+		const te: TaskEither<string, number> = taskRight(5).filterOrElse(
+			(n) => n > 3,
+			() => "too small",
+		);
+		expect((await te.run()).toResult()).toEqual(right(5).toResult());
+	});
+
 	it("should keep the right value when the predicate holds", async () => {
 		const te = taskRight<number, string>(5).filterOrElse(
 			(n) => n > 3,

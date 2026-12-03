@@ -6,6 +6,9 @@ export type Option<T> = {
 	 * If this Option is Some and the predicate returns true, returns this Option.
 	 * Otherwise, returns None.
 	 *
+	 * When the predicate is a type guard, the contained type is narrowed.
+	 *
+	 * @typeParam U - The narrowed type when the predicate is a type guard
 	 * @param predicate - Function that tests the contained value
 	 * @returns The same Option if predicate passes, None otherwise
 	 *
@@ -14,9 +17,14 @@ export type Option<T> = {
 	 * some(5).filter(x => x > 3) // Some(5)
 	 * some(2).filter(x => x > 3) // None
 	 * none().filter(x => x > 3)  // None
+	 *
+	 * some<string | undefined>("a").filter((x): x is string => x !== undefined) // Some("a"), Option<string>
 	 * ```
 	 */
-	filter: (predicate: (value: T) => boolean) => Option<T>;
+	filter: {
+		<U extends T>(predicate: (value: T) => value is U): Option<U>;
+		(predicate: (value: T) => boolean): Option<T>;
+	};
 
 	/**
 	 * Transforms the value inside the Option using a mapping function.
@@ -208,10 +216,10 @@ export type Option<T> = {
 
 export function createOption<T>(optionValue: OptionValue<T>): Option<T> {
 	const option: Option<T> = {
-		filter: (predicate) =>
+		filter: ((predicate: (value: T) => boolean) =>
 			option.flatMap((value) =>
-				predicate(value) ? option : createOption(NONE),
-			),
+				predicate(value) ? option : createOption<T>(NONE),
+			)) as Option<T>["filter"],
 
 		map: (mapper) =>
 			option.flatMap((value) => createOption({ some: mapper(value) })),

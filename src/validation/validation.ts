@@ -6,8 +6,12 @@ export type Validation<E, T> = {
 	 * If the predicate fails, returns Invalid with the provided error.
 	 * If this Validation is already Invalid, returns the same Invalid unchanged.
 	 *
+	 * When the predicate is a type guard, the valid type is narrowed.
+	 *
+	 * @typeParam U - The narrowed valid type when the predicate is a type guard
+	 * @typeParam F - The type of the error produced when the predicate fails
 	 * @param predicate - Function that tests the valid value
-	 * @param onInvalid - Function that provides the error value when predicate fails
+	 * @param onInvalid - Function that receives the valid value and provides the error when predicate fails
 	 * @returns The same Validation if Invalid or predicate passes, otherwise Invalid with the provided error
 	 *
 	 * @example
@@ -18,10 +22,16 @@ export type Validation<E, T> = {
 	 * invalid("error").filterOrElse(isPositive, () => "Must be positive") // Invalid(["error"])
 	 * ```
 	 */
-	filterOrElse: (
-		predicate: (value: T) => boolean,
-		onInvalid: () => E,
-	) => Validation<E, T>;
+	filterOrElse: {
+		<U extends T, F>(
+			predicate: (value: T) => value is U,
+			onInvalid: (value: T) => F,
+		): Validation<E | F, U>;
+		<F>(
+			predicate: (value: T) => boolean,
+			onInvalid: (value: T) => F,
+		): Validation<E | F, T>;
+	};
 
 	/**
 	 * Transforms the valid value using a mapping function.
@@ -125,14 +135,17 @@ export function createValidation<E, T>(
 	value: ValidationValue<E, T>,
 ): Validation<E, T> {
 	const validation: Validation<E, T> = {
-		filterOrElse: (predicate: (value: T) => boolean, onInvalid: () => E) =>
+		filterOrElse: ((
+			predicate: (value: T) => boolean,
+			onInvalid: (value: T) => unknown,
+		) =>
 			validation.match(
 				() => validation,
 				(v) =>
 					predicate(v)
 						? validation
-						: createValidation<E, T>({ invalid: [onInvalid()] }),
-			),
+						: createValidation<unknown, T>({ invalid: [onInvalid(v)] }),
+			)) as Validation<E, T>["filterOrElse"],
 
 		map: <U>(mapper: (value: T) => U): Validation<E, U> =>
 			validation.match(

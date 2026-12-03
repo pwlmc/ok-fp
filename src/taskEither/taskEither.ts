@@ -8,8 +8,12 @@ export type TaskEither<E, T> = {
 	 * Filters the Right value based on a predicate function.
 	 * If this TaskEither resolves to Left, the predicate is not called.
 	 *
+	 * When the predicate is a type guard, the Right type is narrowed.
+	 *
+	 * @typeParam U - The narrowed Right type when the predicate is a type guard
+	 * @typeParam F - The type of the error produced when the predicate fails
 	 * @param predicate - Function that tests the Right value
-	 * @param onLeft - Function that provides the error value when predicate fails
+	 * @param onLeft - Function that receives the Right value and provides the error when predicate fails
 	 * @returns The same TaskEither if Left or predicate passes, otherwise Left with the provided error
 	 *
 	 * @example
@@ -19,10 +23,16 @@ export type TaskEither<E, T> = {
 	 * taskRight(-3).filterOrElse(isPositive, () => "Must be positive").run() // Promise<Left("Must be positive")>
 	 * ```
 	 */
-	filterOrElse: (
-		predicate: (right: T) => boolean,
-		onLeft: () => E,
-	) => TaskEither<E, T>;
+	filterOrElse: {
+		<U extends T, F>(
+			predicate: (right: T) => right is U,
+			onLeft: (right: T) => F,
+		): TaskEither<E | F, U>;
+		<F>(
+			predicate: (right: T) => boolean,
+			onLeft: (right: T) => F,
+		): TaskEither<E | F, T>;
+	};
 
 	/**
 	 * Transforms the Right value using a mapping function.
@@ -227,10 +237,13 @@ export function createTaskEither<E, T>(
 	thunk: TaskEitherValue<E, T>,
 ): TaskEither<E, T> {
 	const te: TaskEither<E, T> = {
-		filterOrElse: (predicate: (right: T) => boolean, onLeft: () => E) =>
-			createTaskEither<E, T>(() =>
+		filterOrElse: ((
+			predicate: (right: T) => boolean,
+			onLeft: (right: T) => unknown,
+		) =>
+			createTaskEither<unknown, T>(() =>
 				thunk().then((either) => either.filterOrElse(predicate, onLeft)),
-			),
+			)) as TaskEither<E, T>["filterOrElse"],
 
 		map: <U>(mapper: (right: T) => U): TaskEither<E, U> =>
 			te.flatMap((rightVal) =>

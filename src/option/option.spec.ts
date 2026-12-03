@@ -9,6 +9,20 @@ type OptionTag<T> = { tag: "SOME"; some: T } | { tag: "NONE" };
 
 describe("option", () => {
 	describe("filter", () => {
+		it("should narrow the type with a type guard", () => {
+			const opt: Option<string> = some<string | undefined>("a").filter(
+				(v): v is string => v !== undefined,
+			);
+			expect(opt.toArray()).toEqual(["a"]);
+		});
+
+		it("should narrow the type with an inferred type predicate", () => {
+			const opt: Option<string> = some<string | undefined>(undefined).filter(
+				(v) => v !== undefined,
+			);
+			expect(opt.toArray()).toEqual([]);
+		});
+
 		const predicate = vi.fn().mockReturnValue(true);
 
 		it("should keep some value if the predicate returns true", () => {

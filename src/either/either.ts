@@ -4,8 +4,12 @@ export type Either<E, T> = {
 	/**
 	 * Filters the Either based on a predicate function applied to the Right value.
 	 *
+	 * When the predicate is a type guard, the Right type is narrowed.
+	 *
+	 * @typeParam U - The narrowed Right type when the predicate is a type guard
+	 * @typeParam F - The type of the error produced when the predicate fails
 	 * @param predicate - Function that tests the Right value
-	 * @param onLeft - Function that provides the error value when predicate fails
+	 * @param onLeft - Function that receives the Right value and provides the error when predicate fails
 	 * @returns The same Either if Left or predicate passes, otherwise Left with the provided error
 	 *
 	 * @example
@@ -14,12 +18,21 @@ export type Either<E, T> = {
 	 * right(5).filterOrElse(isPositive, () => "Must be positive")  // Right(5)
 	 * right(-3).filterOrElse(isPositive, () => "Must be positive") // Left("Must be positive")
 	 * left("error").filterOrElse(isPositive, () => "Must be positive") // Left("error")
+	 *
+	 * const isDefined = <A>(a: A | undefined): a is A => a !== undefined;
+	 * right<string | undefined>(undefined).filterOrElse(isDefined, () => "missing") // Left("missing"), Either<string, string>
 	 * ```
 	 */
-	filterOrElse: (
-		predicate: (right: T) => boolean,
-		onLeft: () => E,
-	) => Either<E, T>;
+	filterOrElse: {
+		<U extends T, F>(
+			predicate: (right: T) => right is U,
+			onLeft: (right: T) => F,
+		): Either<E | F, U>;
+		<F>(
+			predicate: (right: T) => boolean,
+			onLeft: (right: T) => F,
+		): Either<E | F, T>;
+	};
 
 	/**
 	 * Transforms the Right value using a mapping function.
@@ -245,10 +258,15 @@ export type Either<E, T> = {
 
 export function createEither<E, T>(value: EitherValue<E, T>): Either<E, T> {
 	const either: Either<E, T> = {
-		filterOrElse: (predicate: (right: T) => boolean, onLeft: () => E) =>
-			either.flatMap((right) =>
-				predicate(right) ? either : createEither({ left: onLeft() }),
-			),
+		filterOrElse: ((
+			predicate: (right: T) => boolean,
+			onLeft: (right: T) => unknown,
+		) =>
+			either.match(
+				() => either,
+				(right) =>
+					predicate(right) ? either : createEither({ left: onLeft(right) }),
+			)) as Either<E, T>["filterOrElse"],
 
 		map: <U>(mapper: (right: T) => U): Either<E, U> =>
 			either.flatMap((right) => createEither({ right: mapper(right) })),

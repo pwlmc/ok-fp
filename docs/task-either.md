@@ -234,10 +234,15 @@ taskRight(42).mapLeft((e) => `mapped: ${e}`);     // resolves to Right(42)
 #### filterOrElse
 
 ```ts
-filterOrElse(predicate: (value: T) => boolean, onLeft: () => E): TaskEither<E, T>
+filterOrElse<F>(predicate: (value: T) => boolean, onLeft: (value: T) => F): TaskEither<E | F, T>
+filterOrElse<U extends T, F>(
+  predicate: (value: T) => value is U,
+  onLeft: (value: T) => F,
+): TaskEither<E | F, U>
 ```
 
-Keep the Right value only if the predicate holds. Resolves to Left with the provided error otherwise.
+Keep the Right value only if the predicate holds. Resolves to Left with the provided error otherwise. `onLeft`
+receives the rejected value. When the predicate is a type guard, the Right type is narrowed.
 
 ```ts
 import { taskLeft, taskRight } from "ok-fp";
@@ -256,6 +261,12 @@ taskLeft<string, number>("error").filterOrElse(
   (n) => n > 3,
   () => "too small",
 ); // resolves to Left("error")
+
+// Narrowing a nullable value
+taskRight<string | undefined, string>(undefined).filterOrElse(
+  (v): v is string => v !== undefined,
+  () => "missing",
+); // resolves to Left("missing"), typed TaskEither<string, string>
 ```
 
 ---
