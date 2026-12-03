@@ -229,10 +229,12 @@ right(42).mapLeft((e) => `mapped: ${e}`); // right(42)
 #### filterOrElse
 
 ```ts
-filterOrElse(predicate: (value: T) => boolean, onLeft: () => E): Either<E, T>
+filterOrElse<F>(predicate: (value: T) => boolean, onLeft: (value: T) => F): Either<E | F, T>
+filterOrElse<U extends T, F>(predicate: (value: T) => value is U, onLeft: (value: T) => F): Either<E | F, U>
 ```
 
-Keep the Right value only if the predicate holds. Returns Left with the provided error otherwise.
+Keep the Right value only if the predicate holds. Returns Left with the provided error otherwise. `onLeft` receives the
+rejected value. When the predicate is a type guard, the Right type is narrowed.
 
 ```ts
 import { left, right } from "ok-fp";
@@ -251,6 +253,12 @@ left("error").filterOrElse(
   (n) => n > 3,
   () => "too small",
 ); // left("error")
+
+// Narrowing a nullable value
+right<string | undefined>(undefined).filterOrElse(
+  (v): v is string => v !== undefined,
+  () => "missing",
+); // left("missing"), typed Either<string, string>
 ```
 
 ---

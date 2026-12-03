@@ -193,15 +193,20 @@ none<number>().map((n) => n * 2); // none
 
 ```ts
 filter(predicate: (value: T) => boolean): Option<T>
+filter<U extends T>(predicate: (value: T) => value is U): Option<U>
 ```
 
-Keep the value only if the predicate holds. Returns None otherwise.
+Keep the value only if the predicate holds. Returns None otherwise. When the predicate is a type guard, the contained
+type is narrowed.
 
 ```ts
 import { none, some } from "ok-fp";
 
 some(5).filter((n) => n > 3); // some(5)
 some(2).filter((n) => n > 3); // none
+
+// Narrowing a nullable value
+some<string | undefined>("a").filter((v): v is string => v !== undefined); // some("a"), typed Option<string>
 ```
 
 ---

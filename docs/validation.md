@@ -266,10 +266,15 @@ invalid("error").map((n) => n * 2); // invalid(["error"])
 #### filterOrElse
 
 ```ts
-filterOrElse(predicate: (value: T) => boolean, onInvalid: () => E): Validation<E, T>
+filterOrElse<F>(predicate: (value: T) => boolean, onInvalid: (value: T) => F): Validation<E | F, T>
+filterOrElse<U extends T, F>(
+  predicate: (value: T) => value is U,
+  onInvalid: (value: T) => F,
+): Validation<E | F, U>
 ```
 
-Keep the Valid value only if the predicate holds. Returns Invalid with the provided error otherwise.
+Keep the Valid value only if the predicate holds. Returns Invalid with the provided error otherwise. `onInvalid`
+receives the rejected value. When the predicate is a type guard, the Valid type is narrowed.
 
 ```ts
 import { invalid, valid } from "ok-fp";
@@ -288,6 +293,12 @@ invalid("error").filterOrElse(
   (n) => n > 3,
   () => "too small",
 ); // invalid(["error"])
+
+// Narrowing a nullable value
+valid<string | undefined>(undefined).filterOrElse(
+  (v): v is string => v !== undefined,
+  () => "missing",
+); // invalid(["missing"]), typed Validation<string, string>
 ```
 
 ---

@@ -39,6 +39,42 @@ describe("either", () => {
 	});
 
 	describe("filterOrElse", () => {
+		it("should narrow the right type with a type guard", () => {
+			const result: Either<string, string> = right<string | undefined>(
+				"a",
+			).filterOrElse(
+				(v): v is string => v !== undefined,
+				() => "missing",
+			);
+			expect(result.toResult()).toEqual(right("a").toResult());
+		});
+
+		it("should narrow the right type with an inferred type predicate", () => {
+			const result: Either<string, string> = right<string | undefined>(
+				undefined,
+			).filterOrElse(
+				(v) => v !== undefined,
+				() => "missing",
+			);
+			expect(result.toResult()).toEqual(left("missing").toResult());
+		});
+
+		it("should pass the right value to onLeft", () => {
+			const result = right(2).filterOrElse(
+				(n) => n > 3,
+				(n) => `${n} is too small`,
+			);
+			expect(result.toResult()).toEqual(left("2 is too small").toResult());
+		});
+
+		it("should widen the left type to include the onLeft error", () => {
+			const result: Either<string, number> = right(5).filterOrElse(
+				(n) => n > 3,
+				() => "too small",
+			);
+			expect(result.toResult()).toEqual(right(5).toResult());
+		});
+
 		it("should return the same either when predicate returns true", () => {
 			const either = right<number, Error>(2);
 			const error = new Error("Value is negative");
