@@ -6,6 +6,38 @@ import { left, right } from "./constructors.js";
 import type { Either } from "./either.js";
 
 describe("either", () => {
+	describe("mapLeft", () => {
+		it("should transform the left value", () => {
+			const result = left<string, number>("error").mapLeft(
+				(e) => `mapped: ${e}`,
+			);
+			expect(result.toResult()).toEqual(left("mapped: error").toResult());
+		});
+
+		it("should not call the mapper and preserve right", () => {
+			const mapper = vi.fn(() => "mapped");
+			const result = right<number, string>(42).mapLeft(mapper);
+			expect(result.toResult()).toEqual(right(42).toResult());
+			expect(mapper).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("tapLeft", () => {
+		it("should run the side effect with the left value and return the same either", () => {
+			const sideEffect = vi.fn();
+			const either = left<string, number>("error");
+			expect(either.tapLeft(sideEffect)).toBe(either);
+			expect(sideEffect).toHaveBeenCalledExactlyOnceWith("error");
+		});
+
+		it("should not run the side effect for right", () => {
+			const sideEffect = vi.fn();
+			const either = right<number, string>(42);
+			expect(either.tapLeft(sideEffect)).toBe(either);
+			expect(sideEffect).not.toHaveBeenCalled();
+		});
+	});
+
 	describe("filterOrElse", () => {
 		it("should return the same either when predicate returns true", () => {
 			const either = right<number, Error>(2);

@@ -6,6 +6,18 @@ All notable changes to this project will be documented in this file.
 
 TBA
 
+## [0.8.0](https://github.com/pwlmc/okfp/compare/v0.7.0...v0.8.0) - 2026-12-03
+
+### Added
+
+- `Either.mapLeft` and `Either.tapLeft`, matching the existing `TaskEither` methods.
+- `TaskEither.filterOrElse`, matching `Either.filterOrElse`.
+
+### Changed
+
+- `orElse` is listed under Transform in the `TaskEither` docs, as in the `Option` and `Either` docs.
+- `orElse` examples in the `TaskEither` docs and JSDoc specify the success type so that they typecheck.
+
 ## [0.7.0](https://github.com/pwlmc/okfp/compare/v0.6.0...v0.7.0) - 2026-12-03
 
 ### Added

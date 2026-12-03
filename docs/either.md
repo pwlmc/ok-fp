@@ -209,6 +209,23 @@ left("error").map((n) => n * 2); // left("error")
 
 ---
 
+#### mapLeft
+
+```ts
+mapLeft<F>(mapper: (error: E) => F): Either<F, T>
+```
+
+Transform the Left value using a mapping function. If the Either is Right, the mapper is not called.
+
+```ts
+import { left, right } from "ok-fp";
+
+left("error").mapLeft((e) => `mapped: ${e}`); // left("mapped: error")
+right(42).mapLeft((e) => `mapped: ${e}`); // right(42)
+```
+
+---
+
 #### filterOrElse
 
 ```ts
@@ -364,6 +381,23 @@ import { left, right } from "ok-fp";
 
 right(42).tap((v) => console.log("value:", v)); // right(42), logs "value: 42"
 left("error").tap((v) => console.log("value:", v)); // left("error"), no log
+```
+
+---
+
+#### tapLeft
+
+```ts
+tapLeft(sideEffect: (error: E) => unknown): Either<E, T>
+```
+
+Run a side effect if Left. Returns the original Either unchanged.
+
+```ts
+import { left, right } from "ok-fp";
+
+left("error").tapLeft((e) => console.log("error:", e)); // left("error"), logs "error: error"
+right(42).tapLeft((e) => console.log("error:", e)); // right(42), no log
 ```
 
 ---

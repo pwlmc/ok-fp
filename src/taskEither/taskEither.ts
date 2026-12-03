@@ -5,6 +5,26 @@ import type { TaskEitherValue } from "./model.js";
 
 export type TaskEither<E, T> = {
 	/**
+	 * Filters the Right value based on a predicate function.
+	 * If this TaskEither resolves to Left, the predicate is not called.
+	 *
+	 * @param predicate - Function that tests the Right value
+	 * @param onLeft - Function that provides the error value when predicate fails
+	 * @returns The same TaskEither if Left or predicate passes, otherwise Left with the provided error
+	 *
+	 * @example
+	 * ```typescript
+	 * const isPositive = (n: number) => n > 0;
+	 * taskRight(5).filterOrElse(isPositive, () => "Must be positive").run()  // Promise<Right(5)>
+	 * taskRight(-3).filterOrElse(isPositive, () => "Must be positive").run() // Promise<Left("Must be positive")>
+	 * ```
+	 */
+	filterOrElse: (
+		predicate: (right: T) => boolean,
+		onLeft: () => E,
+	) => TaskEither<E, T>;
+
+	/**
 	 * Transforms the Right value using a mapping function.
 	 * If this TaskEither resolves to Left, the mapper is not called.
 	 *
@@ -183,7 +203,7 @@ export type TaskEither<E, T> = {
 	 * @example
 	 * ```typescript
 	 * taskRight(42).orElse(() => taskRight(0)).run()          // Promise<Right(42)>
-	 * taskLeft("error").orElse(() => taskRight(0)).run()       // Promise<Right(0)>
+	 * taskLeft<string, number>("error").orElse(() => taskRight(0)).run()       // Promise<Right(0)>
 	 * ```
 	 */
 	orElse: <EE>(
@@ -207,6 +227,11 @@ export function createTaskEither<E, T>(
 	thunk: TaskEitherValue<E, T>,
 ): TaskEither<E, T> {
 	const te: TaskEither<E, T> = {
+		filterOrElse: (predicate: (right: T) => boolean, onLeft: () => E) =>
+			createTaskEither<E, T>(() =>
+				thunk().then((either) => either.filterOrElse(predicate, onLeft)),
+			),
+
 		map: <U>(mapper: (right: T) => U): TaskEither<E, U> =>
 			te.flatMap((rightVal) =>
 				createTaskEither(() => Promise.resolve(right<U, E>(mapper(rightVal)))),
