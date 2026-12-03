@@ -19,12 +19,12 @@ export function fromTask<T, E = never>(t: Task<T>): TaskEither<E, T> {
 	return createTaskEither(() => t.run().then((value) => right<T, E>(value)));
 }
 
-export function tryCatch<T>(thunk: () => Promise<T>): TaskEither<unknown, T>;
-export function tryCatch<T, E>(
+export function fromPromise<T>(thunk: () => Promise<T>): TaskEither<unknown, T>;
+export function fromPromise<T, E>(
 	thunk: () => Promise<T>,
 	onThrow: (err: unknown) => E,
 ): TaskEither<E, T>;
-export function tryCatch<T, E>(
+export function fromPromise<T, E>(
 	thunk: () => Promise<T>,
 	onThrow?: (err: unknown) => E,
 ): TaskEither<unknown, T> {

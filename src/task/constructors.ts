@@ -18,19 +18,22 @@ export function task<T>(value: T): Task<T> {
 }
 
 /**
- * Creates a Task from a lazy Promise-returning thunk.
- * The thunk is not called until `run()` is invoked.
+ * Creates a Task from a callback-style function that signals completion by calling `resolve`.
+ * The function is not called until `run()` is invoked, and is called again on each `run()`.
+ * A Task cannot fail: for operations that may reject, use `TaskEither.fromPromise`.
  *
- * @typeParam T - The type of the resolved value
- * @param thunk - A function that returns a Promise
- * @returns Task wrapping the lazy Promise
+ * @typeParam T - The type of the value passed to `resolve`
+ * @param register - A function that receives `resolve` and starts the computation
+ * @returns Task that resolves when `resolve` is called
  *
  * @example
  * ```typescript
- * const fetchUser = fromPromise(() => fetch("/api/user").then(r => r.json()));
- * await fetchUser.run(); // fetches the user
+ * const delayed = fromCallback<number>((resolve) => setTimeout(() => resolve(42), 100));
+ * await delayed.run(); // 42
  * ```
  */
-export function fromPromise<T>(thunk: () => Promise<T>): Task<T> {
-	return createTask(thunk);
+export function fromCallback<T>(
+	register: (resolve: (value: T) => void) => void,
+): Task<T> {
+	return createTask(() => new Promise<T>((resolve) => register(resolve)));
 }
