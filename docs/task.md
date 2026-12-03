@@ -98,6 +98,12 @@ Create a Task from a callback-style function. The function is not called until `
 again on every `.run()`. A Task cannot fail, so there is no reject path. To wrap a Promise that may reject, use
 `TaskEither.fromPromise`.
 
+::: warning
+`register` must not be `async`. TypeScript accepts an `async` function here, but its returned Promise is ignored: if it
+rejects, `.run()` stays pending and the rejection is unhandled. A synchronous throw in `register` makes `.run()`
+reject. For fallible async work, use `TaskEither.fromPromise`.
+:::
+
 ```ts
 import { Task } from "ok-fp";
 

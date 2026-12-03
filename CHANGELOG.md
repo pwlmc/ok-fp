@@ -6,6 +6,26 @@ All notable changes to this project will be documented in this file.
 
 TBA
 
+## [0.7.0](https://github.com/pwlmc/okfp/compare/v0.6.0...v0.7.0) - 2026-12-03
+
+### Added
+
+- `Task.fromCallback` for creating a lazy, infallible `Task` from a callback-style function.
+- `TaskEither.fromPromise` for wrapping a lazy Promise-returning thunk, with an optional error mapper.
+
+### Changed
+
+- `Task` is documented as a computation that cannot fail. Docs no longer compare it to Promises.
+
+### Removed
+
+- `Task.fromPromise`. Use `TaskEither.fromPromise` for Promises that may reject, or `Task.fromCallback`.
+- `TaskEither.tryCatch`. Use `TaskEither.fromPromise`.
+
+### Fixed
+
+- `TaskEither.fromPromise` turns a synchronous throw in the thunk into a `Left` instead of throwing from `.run()`.
+
 ## [0.6.0](https://github.com/pwlmc/okfp/compare/v0.5.0...v0.6.0) - 2026-11-24
 
 ### Added
