@@ -37,6 +37,22 @@ export type Either<E, T> = {
 	map: <U>(mapper: (right: T) => U) => Either<E, U>;
 
 	/**
+	 * Transforms the Left value using a mapping function.
+	 * If this Either is Right, the mapper is not called.
+	 *
+	 * @typeParam F - The type of the transformed error
+	 * @param mapper - Function to transform the Left value
+	 * @returns New Either with the transformed Left value, or the same Right if success
+	 *
+	 * @example
+	 * ```typescript
+	 * left("error").mapLeft(e => `mapped: ${e}`)  // Left("mapped: error")
+	 * right(42).mapLeft(e => `mapped: ${e}`)      // Right(42)
+	 * ```
+	 */
+	mapLeft: <F>(mapper: (left: E) => F) => Either<F, T>;
+
+	/**
 	 * Returns this Either if it's Right, otherwise returns the result of the fallback function.
 	 *
 	 * @typeParam EE - The type of the error in the fallback Either
@@ -157,6 +173,21 @@ export type Either<E, T> = {
 	tap: (sideEffect: (right: T) => void) => Either<E, T>;
 
 	/**
+	 * Runs a side effect with the Left value. Returns the original Either unchanged.
+	 * If this Either is Right, the side effect is not called.
+	 *
+	 * @param sideEffect - Function to run with the Left value
+	 * @returns The same Either
+	 *
+	 * @example
+	 * ```typescript
+	 * left("error").tapLeft(e => console.log(e))  // Logs "error", returns Left("error")
+	 * right(42).tapLeft(e => console.log(e))      // No log, returns Right(42)
+	 * ```
+	 */
+	tapLeft: (sideEffect: (left: E) => unknown) => Either<E, T>;
+
+	/**
 	 * Pattern matches on the Either, executing different functions based on its state.
 	 *
 	 * @typeParam U - The return type of both matcher functions
@@ -222,6 +253,12 @@ export function createEither<E, T>(value: EitherValue<E, T>): Either<E, T> {
 		map: <U>(mapper: (right: T) => U): Either<E, U> =>
 			either.flatMap((right) => createEither({ right: mapper(right) })),
 
+		mapLeft: <F>(mapper: (left: E) => F) =>
+			either.match(
+				(left) => createEither<F, T>({ left: mapper(left) }),
+				() => forceCast<E, T, F, T>(either),
+			),
+
 		orElse: <EE>(fallback: (left: E) => Either<EE, T>) =>
 			either.match(
 				(left) => forceCast<EE, T, E | EE, T>(fallback(left)),
@@ -254,6 +291,11 @@ export function createEither<E, T>(value: EitherValue<E, T>): Either<E, T> {
 
 		tap: (sideEffect) => {
 			either.match(() => {}, sideEffect);
+			return either;
+		},
+
+		tapLeft: (sideEffect) => {
+			either.match(sideEffect, () => {});
 			return either;
 		},
 

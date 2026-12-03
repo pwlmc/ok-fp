@@ -3,6 +3,44 @@ import { left, right } from "../either/constructors.js";
 import { taskLeft, taskRight } from "./constructors.js";
 import type { TaskEither } from "./taskEither.js";
 
+describe("filterOrElse", () => {
+	it("should keep the right value when the predicate holds", async () => {
+		const te = taskRight<number, string>(5).filterOrElse(
+			(n) => n > 3,
+			() => "too small",
+		);
+		expect((await te.run()).toResult()).toEqual(right(5).toResult());
+	});
+
+	it("should produce a left when the predicate fails", async () => {
+		const te = taskRight<number, string>(2).filterOrElse(
+			(n) => n > 3,
+			() => "too small",
+		);
+		expect((await te.run()).toResult()).toEqual(left("too small").toResult());
+	});
+
+	it("should not call the predicate or onLeft and preserve left", async () => {
+		const predicate = vi.fn(() => true);
+		const onLeft = vi.fn(() => "other");
+		const te = taskLeft<string, number>("error").filterOrElse(
+			predicate,
+			onLeft,
+		);
+		expect((await te.run()).toResult()).toEqual(left("error").toResult());
+		expect(predicate).not.toHaveBeenCalled();
+		expect(onLeft).not.toHaveBeenCalled();
+	});
+
+	it("should not call onLeft when the predicate holds", async () => {
+		const onLeft = vi.fn(() => "other");
+		await taskRight<number, string>(5)
+			.filterOrElse(() => true, onLeft)
+			.run();
+		expect(onLeft).not.toHaveBeenCalled();
+	});
+});
+
 describe("taskRight", () => {
 	describe("map", () => {
 		it("should transform the right value", async () => {

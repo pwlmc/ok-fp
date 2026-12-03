@@ -74,7 +74,7 @@ const result = await greeting.run(); // Either<string, string>
 ```ts
 import { taskLeft, taskRight } from "ok-fp";
 
-const result = await taskLeft("not found")
+const result = await taskLeft<string, number>("not found")
   .orElse(() => taskRight(0))  // recover from Left
   .run(); // Right(0)
 
@@ -231,6 +231,35 @@ taskRight(42).mapLeft((e) => `mapped: ${e}`);     // resolves to Right(42)
 
 ---
 
+#### filterOrElse
+
+```ts
+filterOrElse(predicate: (value: T) => boolean, onLeft: () => E): TaskEither<E, T>
+```
+
+Keep the Right value only if the predicate holds. Resolves to Left with the provided error otherwise.
+
+```ts
+import { taskLeft, taskRight } from "ok-fp";
+
+taskRight<number, string>(5).filterOrElse(
+  (n) => n > 3,
+  () => "too small",
+); // resolves to Right(5)
+
+taskRight<number, string>(2).filterOrElse(
+  (n) => n > 3,
+  () => "too small",
+); // resolves to Left("too small")
+
+taskLeft<string, number>("error").filterOrElse(
+  (n) => n > 3,
+  () => "too small",
+); // resolves to Left("error")
+```
+
+---
+
 #### flatMap
 
 ```ts
@@ -267,6 +296,24 @@ import { taskLeft, taskRight } from "ok-fp";
 
 taskRight(taskRight(42)).flatten();          // resolves to Right(42)
 taskRight(taskLeft("inner error")).flatten(); // resolves to Left("inner error")
+```
+
+---
+
+#### orElse
+
+```ts
+orElse<EE>(fallback: (error: E) => TaskEither<EE, T>): TaskEither<E | EE, T>
+```
+
+Return this `TaskEither` if it resolves to `Right`, otherwise recover with the fallback.
+
+```ts
+import { taskLeft, taskRight } from "ok-fp";
+
+taskRight(42).orElse(() => taskRight(0)).run();       // Right(42)
+taskLeft<string, number>("error").orElse(() => taskRight(0)).run(); // Right(0)
+taskLeft("error").orElse(() => taskLeft("still bad")).run(); // Left("still bad")
 ```
 
 ---
@@ -380,24 +427,6 @@ import { taskLeft, taskRight } from "ok-fp";
 
 await taskRight(42).getOrElse(() => 0).run();      // 42
 await taskLeft("error").getOrElse(() => 0).run();   // 0
-```
-
----
-
-#### orElse
-
-```ts
-orElse<EE>(fallback: (error: E) => TaskEither<EE, T>): TaskEither<E | EE, T>
-```
-
-Return this `TaskEither` if it resolves to `Right`, otherwise recover with the fallback.
-
-```ts
-import { taskLeft, taskRight } from "ok-fp";
-
-taskRight(42).orElse(() => taskRight(0)).run();       // Right(42)
-taskLeft("error").orElse(() => taskRight(0)).run();    // Right(0)
-taskLeft("error").orElse(() => taskLeft("still bad")).run(); // Left("still bad")
 ```
 
 ---
