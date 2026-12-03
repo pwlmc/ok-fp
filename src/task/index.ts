@@ -1,4 +1,4 @@
-import { fromPromise } from "./constructors.js";
+import { fromCallback } from "./constructors.js";
 import { allTasks } from "./helpers.js";
 import type { Task as TaskType } from "./task.js";
 
@@ -7,7 +7,7 @@ export * from "./helpers.js";
 export type { TaskValue } from "./model.js";
 
 export const Task = {
-	fromPromise,
+	fromCallback,
 	all: allTasks,
 };
 

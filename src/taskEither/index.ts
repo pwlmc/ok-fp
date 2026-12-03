@@ -1,4 +1,4 @@
-import { fromEither, fromTask, tryCatch } from "./constructors.js";
+import { fromEither, fromPromise, fromTask } from "./constructors.js";
 import { allTaskEithers } from "./helpers.js";
 import type { TaskEither as TaskEitherType } from "./taskEither.js";
 
@@ -8,8 +8,8 @@ export type { TaskEitherValue } from "./model.js";
 
 export const TaskEither = {
 	fromEither,
+	fromPromise,
 	fromTask,
-	tryCatch,
 	all: allTaskEithers,
 };
 

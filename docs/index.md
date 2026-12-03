@@ -95,13 +95,13 @@ map2(
 
 <a href="/ok-fp/task" class="effect-title">Task</a>
 
-Lazy async computation. Nothing runs until you call `.run()`.
+Lazy async computation that cannot fail. Nothing runs until you call `.run()`.
 
 ```ts
 import { Task } from "ok-fp";
 
-Task.fromPromise(() => fetch("/api/user").then((r) => r.json()))
-  .map((user) => user.name)
+Task.fromCallback<string>((resolve) => setTimeout(() => resolve("Ada"), 100))
+  .map((name) => name.toUpperCase())
   .run();
 ```
 
@@ -116,7 +116,7 @@ Lazy async with typed errors. Combines Task + Either.
 ```ts
 import { TaskEither } from "ok-fp";
 
-const fetchUser = TaskEither.tryCatch(
+const fetchUser = TaskEither.fromPromise(
   () => fetch("/api/user").then((r) => r.json()),
   (err) => `Failed: ${err}`,
 );

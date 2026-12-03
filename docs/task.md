@@ -4,24 +4,30 @@ description: Learn how to use Task in TypeScript for lazy, composable asynchrono
 
 # Task
 
-`Task<T>` represents a **lazy asynchronous computation** that always succeeds with a value of type `T`.
+`Task<T>` represents a **lazy asynchronous computation that cannot fail**. It always produces a value of type `T`.
 
-Think of it as a `() => Promise<T>` with a composable, functional interface.
+Where `Option` models a value that may be absent and `Either` models a computation that may fail, `Task` models a
+value that is not available yet. For computations that can fail, or to wrap a Promise-returning function, use
+[TaskEither](/task-either).
 
-## Why Task instead of Promise?
+## Why Task?
 
-- **Lazy** - a Task does nothing until you call `.run()`. Promises are eager.
-- **Composable** - chain, combine, and transform Tasks before executing.
+- **Lazy** - a Task is a description of a computation, like a recipe. Building it costs nothing, and nothing happens
+  until you call `.run()`.
+- **Composable** - chain, combine, and transform Tasks before executing, just like `Option` and `Either`.
+- **Infallible** - the type says there is no error path to handle.
+- **Reusable** - running the same Task twice repeats the computation.
 
 ```ts
 import { Task } from "ok-fp";
 
-// A Promise runs immediately:
-const eager = fetch("/api/users"); // request fires now
+// Describe the computation. Nothing runs yet:
+const delayed = Task.fromCallback<number>((resolve) => setTimeout(() => resolve(1), 100))
+  .map((n) => n + 1);
 
-// A Task is just a description - nothing runs yet:
-const lazy = Task.fromPromise(() => fetch("/api/users"));
-// only runs when you call: lazy.run()
+// Execute it, as many times as you like:
+await delayed.run(); // 2
+await delayed.run(); // 2, runs the computation again
 ```
 
 ## Basic Usage
@@ -32,7 +38,7 @@ const lazy = Task.fromPromise(() => fetch("/api/users"));
 import { Task, task } from "ok-fp";
 
 const immediate = task(42); // Task<number> - wraps a plain value
-const lazy = Task.fromPromise(() => fetch("/api/data").then((r) => r.json())); // Task<unknown>
+const delayed = Task.fromCallback<number>((resolve) => setTimeout(() => resolve(42), 100)); // Task<number>
 ```
 
 ### Transforming and Chaining
@@ -40,15 +46,11 @@ const lazy = Task.fromPromise(() => fetch("/api/data").then((r) => r.json())); /
 ```ts
 import { Task } from "ok-fp";
 
-const fetchUserId = Task.fromPromise(() =>
-  fetch("/api/session").then((r) => r.json() as Promise<{ id: string }>),
-);
+const delay = <T>(value: T, ms: number) =>
+  Task.fromCallback<T>((resolve) => setTimeout(() => resolve(value), ms));
 
-const fetchUser = (id: string) =>
-  Task.fromPromise(() => fetch(`/api/users/${id}`).then((r) => r.json()));
-
-const userName = fetchUserId
-  .flatMap((session) => fetchUser(session.id)) // chain async steps
+const userName = delay({ id: "u-1" }, 100)
+  .flatMap((session) => delay({ name: `user ${session.id}` }, 100)) // chain async steps
   .map((user) => user.name); // transform the result
 
 await userName.run(); // executes only here
@@ -86,19 +88,21 @@ task("hello"); // Task<string>
 
 ---
 
-#### Task.fromPromise
+#### Task.fromCallback
 
 ```ts
-Task.fromPromise<T>(thunk: () => Promise<T>): Task<T>
+Task.fromCallback<T>(register: (resolve: (value: T) => void) => void): Task<T>
 ```
 
-Create a Task from a lazy Promise-returning thunk. The thunk is not called until `.run()` is invoked.
+Create a Task from a callback-style function. The function is not called until `.run()` is invoked, and is called
+again on every `.run()`. A Task cannot fail, so there is no reject path. To wrap a Promise that may reject, use
+`TaskEither.fromPromise`.
 
 ```ts
 import { Task } from "ok-fp";
 
-const fetchUser = Task.fromPromise(() => fetch("/api/user").then((r) => r.json()));
-await fetchUser.run(); // fetches the user
+const delayed = Task.fromCallback<number>((resolve) => setTimeout(() => resolve(42), 100));
+await delayed.run(); // 42
 ```
 
 ---
@@ -135,8 +139,8 @@ import { Task, task } from "ok-fp";
 
 await task(10).flatMap((x) => task(x * 2)).run(); // 20
 
-const fetchProfile = (id: string) => Task.fromPromise(() => fetchProfileById(id));
-await task("user-1").flatMap(fetchProfile).run(); // fetches profile for "user-1"
+const delayedDouble = (n: number) => Task.fromCallback<number>((resolve) => setTimeout(() => resolve(n * 2), 100));
+await task(21).flatMap(delayedDouble).run(); // 42
 ```
 
 ---
@@ -318,7 +322,7 @@ await flatMap3(task(2), task(3), task(4), (a, b, c) => task(a * b * c)).run(); /
 Task.all<T>(tasks: Task<T>[]): Task<T[]>
 ```
 
-Run all Tasks concurrently and collect their results into an array. Equivalent to `Promise.all` for Tasks.
+Run all Tasks concurrently and collect their results into an array.
 ::: tip Prefer the free function
 `allTasks(tasks)` is equivalent to `Task.all(tasks)` and is recommended for most call sites.
 :::
