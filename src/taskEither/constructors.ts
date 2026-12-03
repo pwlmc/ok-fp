@@ -28,10 +28,11 @@ export function fromPromise<T, E>(
 	thunk: () => Promise<T>,
 	onThrow?: (err: unknown) => E,
 ): TaskEither<unknown, T> {
-	return createTaskEither(() =>
-		thunk().then(
-			(value) => right<T, unknown>(value),
-			(err) => left<unknown, T>(onThrow ? onThrow(err) : err),
-		),
-	);
+	return createTaskEither(async () => {
+		try {
+			return right<T, unknown>(await thunk());
+		} catch (err) {
+			return left<unknown, T>(onThrow ? onThrow(err) : err);
+		}
+	});
 }

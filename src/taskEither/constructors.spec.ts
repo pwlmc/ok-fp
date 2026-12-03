@@ -70,6 +70,26 @@ describe("taskRight constructors", () => {
 			expect((await te.run()).toResult()).toEqual(left(error).toResult());
 		});
 
+		it("should turn a synchronous throw into a left", async () => {
+			const error = new Error("sync error");
+			const te = fromPromise(() => {
+				throw error;
+			});
+			expect((await te.run()).toResult()).toEqual(left(error).toResult());
+		});
+
+		it("should map a synchronous throw when onThrow is provided", async () => {
+			const te = fromPromise(
+				() => {
+					throw new Error("sync error");
+				},
+				(err) => String(err),
+			);
+			expect((await te.run()).toResult()).toEqual(
+				left("Error: sync error").toResult(),
+			);
+		});
+
 		it("should call the thunk only when run() is called", async () => {
 			const fn = vi.fn(() => Promise.resolve(1));
 			const te = fromPromise(fn);
