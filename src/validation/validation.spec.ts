@@ -6,6 +6,45 @@ import type { Validation } from "./validation.js";
 
 describe("validation", () => {
 	describe("filterOrElse", () => {
+		it("should narrow the valid type with a type guard", () => {
+			const result: Validation<string, string> = valid<string | undefined>(
+				"a",
+			).filterOrElse(
+				(v): v is string => v !== undefined,
+				() => "missing",
+			);
+			expect(result.toResult()).toEqual(valid("a").toResult());
+		});
+
+		it("should narrow the valid type with an inferred type predicate", () => {
+			const result: Validation<string, string> = valid<string | undefined>(
+				undefined,
+			).filterOrElse(
+				(v) => v !== undefined,
+				() => "missing",
+			);
+			expect(result.toResult()).toEqual({ ok: false, errors: ["missing"] });
+		});
+
+		it("should pass the valid value to onInvalid", () => {
+			const result = valid(2).filterOrElse(
+				(n) => n > 3,
+				(n) => `${n} is too small`,
+			);
+			expect(result.toResult()).toEqual({
+				ok: false,
+				errors: ["2 is too small"],
+			});
+		});
+
+		it("should widen the error type to include the onInvalid error", () => {
+			const result: Validation<string, number> = valid(5).filterOrElse(
+				(n) => n > 3,
+				() => "too small",
+			);
+			expect(result.toResult()).toEqual(valid(5).toResult());
+		});
+
 		it("should return the same validation when predicate returns true", () => {
 			const v = valid<number, string>(5);
 			const result = v.filterOrElse(
