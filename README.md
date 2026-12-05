@@ -2,15 +2,15 @@
 
 ![npm (scoped)](https://img.shields.io/npm/v/ok-fp?color=orange&label=npm) ![license](https://img.shields.io/badge/license-MIT-blue)
 
-> Essential Effect Data Types for TypeScript
+> Functional building blocks for TypeScript
 
 OK-FP is a small, focused functional programming toolkit for TypeScript.
 
-It provides a minimal set of **typed effects**: composable, type-safe wrappers for optional values, errors, and async computations.
+It provides a minimal set of **Effect Types**: composable, type-safe wrappers for optional values, errors, and async computations.
 
-## Effects
+## Effect Types
 
-| Effect                                      | Description                                                                                                                   |
+| Effect Type                                 | Description                                                                                                                   |
 | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | [`Option<T>`](https://pwlmc.github.io/ok-fp/option)             | A value that may or may not be present. Use instead of `null`/`undefined`.                                                    |
 | [`Either<E, T>`](https://pwlmc.github.io/ok-fp/either)          | A computation that succeeds with `T` or fails with a typed error `E`. Errors are explicit and must be handled.                |

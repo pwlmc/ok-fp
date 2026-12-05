@@ -7,7 +7,7 @@ const socialImageUrl = `${siteUrl}${base}og-image.png`;
 export default defineConfig({
 	base,
 	title: "OK-FP",
-	description: "Essential Effect Data Types for TypeScript",
+	description: "Functional building blocks for TypeScript: Option, Either, Validation, Task and TaskEither.",
 	head: [["meta", { name: "google-site-verification", content: "-O6a7un1C5o07MfCJS56xE7NzA2QeRvlvj9_BRwrHgU" }]],
 	sitemap: {
 		hostname: `${siteUrl}${base}`,
@@ -23,7 +23,7 @@ export default defineConfig({
 			["meta", { property: "og:description", content: description }],
 			["meta", { property: "og:url", content: canonicalUrl }],
 			["meta", { property: "og:image", content: socialImageUrl }],
-			["meta", { property: "og:image:alt", content: "OK-FP, Essential Effect Data Types for TypeScript" }],
+			["meta", { property: "og:image:alt", content: "OK-FP logo" }],
 			["meta", { name: "twitter:card", content: "summary_large_image" }],
 			["meta", { name: "twitter:title", content: title }],
 			["meta", { name: "twitter:description", content: description }],
@@ -38,7 +38,7 @@ export default defineConfig({
 				items: [{ text: "Getting Started", link: "/" }],
 			},
 			{
-				text: "Data Types",
+				text: "Effect Types",
 				collapsed: false,
 				items: [
 					{ text: "Option", link: "/option" },

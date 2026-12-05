@@ -1,13 +1,13 @@
 ---
-description: Get started with OK-FP, a TypeScript library for composable Option, Either, Validation, Task, and TaskEither effects.
+description: Get started with OK-FP, a TypeScript library for composable Option, Either, Validation, Task, and TaskEither effect types.
 ---
 
 <div class="hero">
   <div class="hero-title">OK-FP</div>
-  <p class="hero-tagline">Essential Effect Data Types for TypeScript</p>
+  <p class="hero-tagline">Functional building blocks for TypeScript</p>
 </div>
 
-OK-FP is a small, focused functional programming toolkit for TypeScript. It provides composable, type-safe wrappers for optional values, errors, and async computations. If you're new to Effect Data Types, the video below gives a quick introduction to the core ideas behind the library.
+OK-FP is a small, focused functional programming toolkit for TypeScript. It provides composable, type-safe wrappers for optional values, errors, and async computations. If you are new to Effect Types, the video below gives a quick introduction to the core ideas behind the library.
 
 <div class="video-wrapper">
   <iframe src="https://www.youtube.com/embed/-aNP5pisXWY?start=91" title="Introduction to OK-FP (Riga Frontend Meetup)" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen class="video-iframe"></iframe>
@@ -34,7 +34,7 @@ $ yarn add ok-fp
 
 :::
 
-## Effects
+## Effect Types
 
 <div class="effect-card">
 
