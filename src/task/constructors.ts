@@ -20,7 +20,7 @@ export function task<T>(value: T): Task<T> {
 /**
  * Creates a Task from a callback-style function that signals completion by calling `resolve`.
  * The function is not called until `run()` is invoked, and is called again on each `run()`.
- * A Task cannot fail: for operations that may reject, use `TaskEither.fromPromise`.
+ * A Task has no expected error channel: for operations that may reject, use `TaskEither.fromPromise`.
  *
  * `register` must not be `async`. A synchronous throw rejects `run()`, and a rejection of a returned Promise is
  * ignored, which leaves `run()` pending and may raise an unhandled rejection.

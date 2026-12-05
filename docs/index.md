@@ -7,8 +7,6 @@ description: Get started with OK-FP, a TypeScript library for composable Option,
   <p class="hero-tagline">Essential Effect Data Types for TypeScript</p>
 </div>
 
-# OK-FP: Effect Data Types for TypeScript
-
 OK-FP is a small, focused functional programming toolkit for TypeScript. It provides composable, type-safe wrappers for optional values, errors, and async computations. If you're new to Effect Data Types, the video below gives a quick introduction to the core ideas behind the library.
 
 <div class="video-wrapper">
@@ -95,7 +93,7 @@ map2(
 
 <a href="/ok-fp/task" class="effect-title">Task</a>
 
-Lazy async computation that cannot fail. Nothing runs until you call `.run()`.
+Lazy async computation with no expected error channel. Nothing runs until you call `.run()`.
 
 ```ts
 import { Task } from "ok-fp";
@@ -133,7 +131,6 @@ const fetchUser = TaskEither.fromPromise(
   font-size: 3rem;
   font-weight: 700;
   color: var(--vp-c-brand-1);
-  margin: 0 0 0.75rem;
   line-height: 1.1;
 }
 .hero-tagline {

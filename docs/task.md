@@ -1,10 +1,11 @@
 ---
-description: Learn how to use Task in TypeScript for lazy, composable asynchronous computations that always succeed.
+description: Learn how to use Task in TypeScript for lazy, composable asynchronous computations with no expected error channel.
 ---
 
 # Task
 
-`Task<T>` represents a **lazy asynchronous computation that cannot fail**. It always produces a value of type `T`.
+`Task<T>` represents a **lazy asynchronous computation with no expected error channel**. When it completes, it produces
+a value of type `T`. Only unexpected errors (defects) can make it reject, see [Two Types of Errors](/two-types-of-errors).
 
 Where `Option` models a value that may be absent and `Either` models a computation that may fail, `Task` models a
 value that is not available yet. For computations that can fail, or to wrap a Promise-returning function, use
@@ -15,7 +16,7 @@ value that is not available yet. For computations that can fail, or to wrap a Pr
 - **Lazy** - a Task is a description of a computation, like a recipe. Building it costs nothing, and nothing happens
   until you call `.run()`.
 - **Composable** - chain, combine, and transform Tasks before executing, just like `Option` and `Either`.
-- **Infallible** - the type says there is no error path to handle.
+- **No failure channel** - the type says there are no expected failures to handle.
 - **Reusable** - running the same Task twice repeats the computation.
 
 ```ts
@@ -95,7 +96,7 @@ Task.fromCallback<T>(register: (resolve: (value: T) => void) => void): Task<T>
 ```
 
 Create a Task from a callback-style function. The function is not called until `.run()` is invoked, and is called
-again on every `.run()`. A Task cannot fail, so there is no reject path. To wrap a Promise that may reject, use
+again on every `.run()`. A Task has no expected error channel, so there is no reject path. To wrap a Promise that may reject, use
 `TaskEither.fromPromise`.
 
 ::: warning
