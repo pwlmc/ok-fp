@@ -33,15 +33,25 @@ export default defineConfig({
 	themeConfig: {
 		sidebar: [
 			{
-				text: "Guide",
+				text: "Introduction",
+				collapsed: false,
+				items: [{ text: "Getting Started", link: "/" }],
+			},
+			{
+				text: "Data Types",
+				collapsed: false,
 				items: [
-					{ text: "Getting Started", link: "/" },
 					{ text: "Option", link: "/option" },
 					{ text: "Either", link: "/either" },
 					{ text: "Validation", link: "/validation" },
 					{ text: "Task", link: "/task" },
 					{ text: "TaskEither", link: "/task-either" },
 				],
+			},
+			{
+				text: "Advanced",
+				collapsed: false,
+				items: [{ text: "Two Types of Errors", link: "/two-types-of-errors" }],
 			},
 		],
 		socialLinks: [{ icon: "github", link: "https://github.com/pwlmc/ok-fp" }],

@@ -39,7 +39,7 @@ const failure = taskLeft("not found");   // TaskEither<string, never> - resolves
 // Wrap an existing Either
 const fromE = TaskEither.fromEither(right(10)); // TaskEither<never, number>
 
-// Wrap a Task (always succeeds)
+// Wrap a Task (no expected failures)
 const fromT = TaskEither.fromTask(task(5));   // TaskEither<never, number>
 
 // Wrap a Promise-returning thunk that may reject
@@ -158,12 +158,12 @@ TaskEither.fromEither(left("error"));     // TaskEither<string, never>
 TaskEither.fromTask<T, E = never>(t: Task<T>): TaskEither<E, T>
 ```
 
-Lift a `Task` (which always succeeds) into a `TaskEither` that always resolves to `Right`.
+Lift a `Task` (which has no expected failures) into a `TaskEither` that resolves to `Right` when the Task completes.
 
 ```ts
 import { TaskEither, task } from "ok-fp";
 
-TaskEither.fromTask(task(5));  // TaskEither<never, number> - always Right(5)
+TaskEither.fromTask(task(5));  // TaskEither<never, number> - Right(5) once the Task completes
 ```
 
 ---
