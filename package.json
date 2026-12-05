@@ -1,7 +1,7 @@
 {
 	"name": "ok-fp",
 	"version": "0.9.0",
-	"description": "Essential Effect Data Types for TypeScript",
+	"description": "Functional building blocks for TypeScript: Option, Either, Validation, Task and TaskEither.",
 	"keywords": [
 		"typescript",
 		"fp",

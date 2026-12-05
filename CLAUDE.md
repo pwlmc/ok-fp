@@ -1,6 +1,6 @@
 # OK-FP
 
-Essential Effect Data Types for TypeScript.
+Functional building blocks for TypeScript.
 
 ## Project Structure
 
