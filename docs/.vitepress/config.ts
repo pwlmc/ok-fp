@@ -38,14 +38,15 @@ export default defineConfig({
 				items: [{ text: "Getting Started", link: "/" }],
 			},
 			{
-				text: "Effect Types",
+				text: "Effect Data Types",
 				collapsed: false,
 				items: [
-					{ text: "Option", link: "/option" },
-					{ text: "Either", link: "/either" },
-					{ text: "Validation", link: "/validation" },
-					{ text: "Task", link: "/task" },
-					{ text: "TaskEither", link: "/task-either" },
+					{ text: "Overview", link: "/overview" },
+					{ text: "Option", docFooterText: "Option&lt;T&gt;", link: "/option" },
+					{ text: "Either", docFooterText: "Either&lt;E, T&gt;", link: "/either" },
+					{ text: "Validation", docFooterText: "Validation&lt;E, T&gt;", link: "/validation" },
+					{ text: "Task", docFooterText: "Task&lt;T&gt;", link: "/task" },
+					{ text: "TaskEither", docFooterText: "TaskEither&lt;E, T&gt;", link: "/task-either" },
 				],
 			},
 			{

@@ -2,14 +2,14 @@
 description: Learn how to use Task in TypeScript for lazy, composable asynchronous computations with no expected error channel.
 ---
 
-# Task
+# `Task<T>`
 
 `Task<T>` represents a **lazy asynchronous computation with no expected error channel**. When it completes, it produces
 a value of type `T`. Only unexpected errors (defects) can make it reject, see [Two Types of Errors](/two-types-of-errors).
 
 Where `Option` models a value that may be absent and `Either` models a computation that may fail, `Task` models a
 value that is not available yet. For computations that can fail, or to wrap a Promise-returning function, use
-[TaskEither](/task-either).
+[`TaskEither<E, T>`](/task-either).
 
 ## Why Task?
 
