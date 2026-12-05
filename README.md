@@ -6,17 +6,12 @@
 
 OK-FP is a small, focused functional programming toolkit for TypeScript.
 
-It provides a minimal set of **Effect Types**: composable, type-safe wrappers for optional values, errors, and async computations.
-
-## Effect Types
-
-| Effect Type                                 | Description                                                                                                                   |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| [`Option<T>`](https://pwlmc.github.io/ok-fp/option)             | A value that may or may not be present. Use instead of `null`/`undefined`.                                                    |
-| [`Either<E, T>`](https://pwlmc.github.io/ok-fp/either)          | A computation that succeeds with `T` or fails with a typed error `E`. Errors are explicit and must be handled.                |
-| [`Validation<E, T>`](https://pwlmc.github.io/ok-fp/validation)  | Like `Either`, but accumulates **all** errors instead of stopping at the first one. Ideal for form and config validation.     |
-| [`Task<T>`](https://pwlmc.github.io/ok-fp/task)                 | A lazy async computation with no expected failures. Executes only when `.run()` is called.                                             |
-| [`TaskEither<E, T>`](https://pwlmc.github.io/ok-fp/task-either) | A lazy async computation that can succeed with `T` or fail with `E`. Combines `Task`'s laziness with `Either`'s typed errors. |
+It provides a minimal set of **Effect Data Types**: [`Option<T>`](https://pwlmc.github.io/ok-fp/option) for optional values,
+[`Either<E, T>`](https://pwlmc.github.io/ok-fp/either) for computations that fail with a typed error,
+[`Validation<E, T>`](https://pwlmc.github.io/ok-fp/validation) for accumulating all errors instead of stopping at the
+first one, [`Task<T>`](https://pwlmc.github.io/ok-fp/task) for lazy async computations with no expected failures, and
+[`TaskEither<E, T>`](https://pwlmc.github.io/ok-fp/task-either) for lazy async computations that can fail with a typed
+error.
 
 ## Installation
 
