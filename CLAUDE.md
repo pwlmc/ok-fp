@@ -1,6 +1,6 @@
 # OK-FP
 
-Functional building blocks for TypeScript.
+Functional Programming Jetpack for TypeScript.
 
 ## Project Structure
 

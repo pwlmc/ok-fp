@@ -1,10 +1,10 @@
 ---
-description: Get started with OK-FP, a TypeScript library of functional building blocks for Option, Either, Validation, Task, and TaskEither.
+description: Get started with OK-FP, the Functional Programming Jetpack for TypeScript, with Option, Either, Validation, Task, and TaskEither.
 ---
 
 <div class="hero">
   <div class="hero-title">OK-FP</div>
-  <p class="hero-tagline">Functional building blocks for TypeScript</p>
+  <p class="hero-tagline">Functional Programming Jetpack for TypeScript</p>
 </div>
 
 OK-FP is a small, focused functional programming toolkit for TypeScript. It provides composable, type-safe wrappers for
