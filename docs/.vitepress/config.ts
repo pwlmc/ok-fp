@@ -7,7 +7,7 @@ const socialImageUrl = `${siteUrl}${base}og-image.png`;
 export default defineConfig({
 	base,
 	title: "OK-FP",
-	description: "Functional building blocks for TypeScript: Option, Either, Validation, Task and TaskEither.",
+	description: "Functional Programming Jetpack for TypeScript: Option, Either, Validation, Task and TaskEither.",
 	head: [["meta", { name: "google-site-verification", content: "-O6a7un1C5o07MfCJS56xE7NzA2QeRvlvj9_BRwrHgU" }]],
 	sitemap: {
 		hostname: `${siteUrl}${base}`,
