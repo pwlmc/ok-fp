@@ -14,7 +14,7 @@ Single-package library (not a monorepo):
 Each effect type follows the same layout:
 
 - `src/{type}/` - Implementation directory
-- `src/{type}.ts` - Barrel re-export
+- `src/{type}/index.ts` - Barrel re-export
 - `src/{type}/model.ts` - Type definitions
 - `src/{type}/constructors.ts` - Factory functions
 - `src/{type}/helpers.ts` - Utility functions
@@ -48,11 +48,14 @@ npm run docs:build    # Build docs
 - Tests are co-located with source files using `.spec.ts` suffix
 - Imports use `.js` extensions (ESM convention for TypeScript)
 - `clearMocks: true` is set globally in vitest config. No need to manually reset mocks.
-- Each effect type has its own barrel export in `src/{type}.ts`
-- Package exports are per-effect: `ok-fp/option`, `ok-fp/result`, `ok-fp/validation`, `ok-fp/task`, `ok-fp/taskResult`
+- Each effect type has its own barrel export in `src/{type}/index.ts`. The package has one entry point, `ok-fp`, which
+  re-exports all effects from `src/index.ts`.
 - Test utilities for algebraic laws (functor, monad, applicative) live in `src/testUtils/`
 
 ## Agent Guidelines
+
+`AGENTS.md` is the single source of truth for all coding agents. `CLAUDE.md` only imports this file. Change rules here,
+not there.
 
 ### Permissions
 
@@ -79,6 +82,11 @@ After a batch of code changes, verify that QA scripts pass (`lint`, `typecheck`,
 
 ### Writing Style
 
+Use the `asd-ste100` skill (`.agents/skills/asd-ste100/SKILL.md`) for all text you write: docs, ADRs, JSDoc, code
+comments, commit messages, PR descriptions, and changelog entries. It applies ASD-STE100 Simplified Technical English.
+
+- Docs, ADRs, JSDoc, comments, commits, PRs, changelog: use the skill's STE-flavored mode.
+- Error messages and other text that a program or an agent parses: use the skill's strict mode.
 - Be strict and concise. No filler, no fluff.
 - Never use em dashes in docs, comments, or commit messages. Use commas, periods, or parentheses instead.
 - Markdown files (docs, ADRs) should have lines wrapped at 120 characters max.
