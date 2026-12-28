@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Next]
 
+TBA
+
+## [0.10.0](https://github.com/pwlmc/okfp/compare/v0.9.0...v0.10.0) - 2026-12-28
+
 ### Changed
 
 - **Breaking:** `Either<E, T>` is now `Result<T, E>`. `TaskEither<E, T>` is now `TaskResult<T, E>`. The success type
