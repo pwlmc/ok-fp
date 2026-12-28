@@ -82,13 +82,13 @@ export type Validation<T, E> = {
 	/**
 	 * Pattern matches on the Validation, executing different functions based on its state.
 	 *
-	 * @param onInvalid - Function to execute if Validation is Invalid, receives the array of errors
 	 * @param onValid - Function to execute if Validation is Valid, receives the value
+	 * @param onInvalid - Function to execute if Validation is Invalid, receives the array of errors
 	 * @returns The result of the executed function
 	 */
 	match: <U>(
-		onInvalid: (errors: readonly E[]) => U,
 		onValid: (value: T) => U,
+		onInvalid: (errors: readonly E[]) => U,
 	) => U;
 
 	/**
@@ -140,17 +140,17 @@ export function createValidation<T, E>(
 			onInvalid: (value: T) => unknown,
 		) =>
 			validation.match(
-				() => validation,
 				(v) =>
 					predicate(v)
 						? validation
 						: createValidation<T, unknown>({ invalid: [onInvalid(v)] }),
+				() => validation,
 			)) as Validation<T, E>["filterOrElse"],
 
 		map: <U>(mapper: (value: T) => U): Validation<U, E> =>
 			validation.match(
-				() => forceCast<T, E, U, E>(validation),
 				(v) => createValidation<U, E>({ valid: mapper(v) }),
+				() => forceCast<T, E, U, E>(validation),
 			),
 
 		ap: function <EE, A, U>(
@@ -158,24 +158,24 @@ export function createValidation<T, E>(
 			arg: Validation<A, EE>,
 		): Validation<U, E | EE> {
 			return this.match(
-				(errors1) =>
-					arg.match(
-						(errors2) =>
-							createValidation<U, E | EE>({
-								invalid: [...errors1, ...errors2],
-							}),
-						() =>
-							createValidation<U, E | EE>({
-								invalid: errors1 as readonly (E | EE)[],
-							}),
-					),
 				(fn) =>
 					arg.match(
+						(v) => createValidation<U, E | EE>({ valid: fn(v) }),
 						(errors2) =>
 							createValidation<U, E | EE>({
 								invalid: errors2 as readonly (E | EE)[],
 							}),
-						(v) => createValidation<U, E | EE>({ valid: fn(v) }),
+					),
+				(errors1) =>
+					arg.match(
+						() =>
+							createValidation<U, E | EE>({
+								invalid: errors1 as readonly (E | EE)[],
+							}),
+						(errors2) =>
+							createValidation<U, E | EE>({
+								invalid: [...errors1, ...errors2],
+							}),
 					),
 			);
 		},
@@ -184,30 +184,30 @@ export function createValidation<T, E>(
 			validation.map((value) => (a: A) => [value, a] as const).ap(valA),
 
 		match: <U>(
-			onInvalid: (errors: readonly E[]) => U,
 			onValid: (value: T) => U,
+			onInvalid: (errors: readonly E[]) => U,
 		) => (isValid(value) ? onValid(value.valid) : onInvalid(value.invalid)),
 
 		getOrElse: (fallback) =>
 			validation.match(
-				(errors) => fallback(errors),
 				(v) => v,
+				(errors) => fallback(errors),
 			),
 
 		tap: (sideEffect) => {
-			validation.match(() => {}, sideEffect);
+			validation.match(sideEffect, () => {});
 			return validation;
 		},
 
 		tapInvalid: (sideEffect) => {
-			validation.match(sideEffect, () => {});
+			validation.match(() => {}, sideEffect);
 			return validation;
 		},
 
 		toObject: () =>
 			validation.match<ValidationObject<T, E>>(
-				(errors) => ({ ok: false, errors }),
 				(value) => ({ ok: true, value }),
+				(errors) => ({ ok: false, errors }),
 			),
 	};
 

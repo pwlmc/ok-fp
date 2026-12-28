@@ -34,8 +34,8 @@ const validateAge = (n: number) =>
 parseAge("abc")
   .flatMap(validateAge)
   .match(
-    (err) => console.error(err), // "Must be a whole number"
     (age) => console.log(age),
+    (err) => console.error(err), // "Must be a whole number"
   );
 ```
 
@@ -55,8 +55,8 @@ const validateAge = (age: number) =>
 
 // Both validations are independent - Validation accumulates all errors
 map2(validateName(""), validateAge(-1), (name, age) => ({ name, age })).match(
-  (errors) => console.error(errors), // ["Name is required", "Age must be non-negative"]
   (user) => console.log(user),
+  (errors) => console.error(errors), // ["Name is required", "Age must be non-negative"]
 );
 ```
 
@@ -145,9 +145,9 @@ map3(
   validateAge(16),
   (name, email, age) => ({ name, email, age }),
 ).match(
+  (user) => console.log("User:", user),
   (errors) => console.error("Errors:", errors),
   // ["Name is required", "Invalid email address", "Must be at least 18"]
-  (user) => console.log("User:", user),
 );
 ```
 
@@ -164,8 +164,8 @@ y.getOrElse(() => 0); // 0
 
 // Pattern matching
 const result = x.match(
-  (errors) => `Errors: ${errors.join(", ")}`, // Invalid case
   (val) => `Value: ${val}`, // Valid case
+  (errors) => `Errors: ${errors.join(", ")}`, // Invalid case
 );
 // result = "Value: 42"
 ```
@@ -381,7 +381,7 @@ invalid("err").tapInvalid((errs) => console.log(errs)); // invalid(["err"]), log
 #### match
 
 ```ts
-match<U>(onInvalid: (errors: readonly E[]) => U, onValid: (value: T) => U): U
+match<U>(onValid: (value: T) => U, onInvalid: (errors: readonly E[]) => U): U
 ```
 
 Pattern match on the Validation.
@@ -390,13 +390,13 @@ Pattern match on the Validation.
 import { invalid, valid } from "ok-fp";
 
 valid(42).match(
-  (errors) => `Errors: ${errors.join(", ")}`,
   (val) => `Value: ${val}`,
+  (errors) => `Errors: ${errors.join(", ")}`,
 ); // "Value: 42"
 
 invalid("oops").match(
-  (errors) => `Errors: ${errors.join(", ")}`,
   (val) => `Value: ${val}`,
+  (errors) => `Errors: ${errors.join(", ")}`,
 ); // "Errors: oops"
 ```
 

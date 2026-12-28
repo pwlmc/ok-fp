@@ -21,8 +21,8 @@ export function sequence<T, E>(
 
 	for (const v of validations) {
 		v.match(
-			(errs) => errors.push(...errs),
 			(value) => values.push(value),
+			(errs) => errors.push(...errs),
 		);
 	}
 

@@ -125,16 +125,16 @@ describe("validation", () => {
 	describe("match", () => {
 		it("should return the mapped valid value", () => {
 			const result = valid(1).match(
-				() => 0,
 				(value) => value + 1,
+				() => 0,
 			);
 			expect(result).toBe(2);
 		});
 
 		it("should return the mapped invalid errors", () => {
 			const result = invalid<string, number>("error").match(
-				(errors) => errors.length,
 				() => 0,
+				(errors) => errors.length,
 			);
 			expect(result).toBe(1);
 		});
