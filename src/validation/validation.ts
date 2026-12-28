@@ -106,7 +106,7 @@ export type Validation<T, E> = {
 	 * @param sideEffect - Function to execute with the valid value (return value is ignored)
 	 * @returns The same Validation instance unchanged
 	 */
-	tap: (sideEffect: (value: T) => void) => Validation<T, E>;
+	tap: (sideEffect: (value: T) => unknown) => Validation<T, E>;
 
 	/**
 	 * Performs a side effect if this Validation is Invalid, returning the original Validation unchanged.
@@ -115,7 +115,9 @@ export type Validation<T, E> = {
 	 * @param sideEffect - Function to execute with the errors array (return value is ignored)
 	 * @returns The same Validation instance unchanged
 	 */
-	tapInvalid: (sideEffect: (errors: readonly E[]) => void) => Validation<T, E>;
+	tapInvalid: (
+		sideEffect: (errors: readonly E[]) => unknown,
+	) => Validation<T, E>;
 
 	/**
 	 * Converts the Validation to a ValidationObject type.

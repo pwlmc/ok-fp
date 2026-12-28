@@ -30,8 +30,8 @@ function safeGet(id: string): Option<User> {
   /* ... */
 }
 safeGet("123").match(
-  () => console.log("User not found"),
   (user) => console.log(user.name),
+  () => console.log("User not found"),
 );
 ```
 
@@ -89,8 +89,8 @@ y.getOrElse(() => 0); // 0
 
 // Pattern matching
 const result = x.match(
-  () => "no value", // None case
   (val) => `value: ${val}`, // some case
+  () => "no value", // None case
 );
 // result = "value: 42"
 ```
@@ -340,7 +340,7 @@ none().tapNone(() => console.log("empty")); // none, logs "empty"
 #### match
 
 ```ts
-match<U>(onNone: () => U, onSome: (value: T) => U): U
+match<U>(onSome: (value: T) => U, onNone: () => U): U
 ```
 
 Pattern match on the Option.
@@ -349,13 +349,13 @@ Pattern match on the Option.
 import { none, some } from "ok-fp";
 
 some(5).match(
-  () => "empty",
   (x) => `value: ${x}`,
+  () => "empty",
 ); // "value: 5"
 
 none().match(
-  () => "empty",
   (x) => `value: ${x}`,
+  () => "empty",
 ); // "empty"
 ```
 

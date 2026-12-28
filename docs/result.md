@@ -379,7 +379,7 @@ err("err").ap(ok(3)); // err("err")
 #### tap
 
 ```ts
-tap(sideEffect: (value: T) => void): Result<T, E>
+tap(sideEffect: (value: T) => unknown): Result<T, E>
 ```
 
 Run a side effect if Ok. Returns the original Result unchanged.
