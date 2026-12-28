@@ -1,7 +1,7 @@
 {
 	"name": "ok-fp",
 	"version": "0.9.0",
-	"description": "Functional Programming Jetpack for TypeScript: Option, Either, Validation, Task and TaskEither.",
+	"description": "Functional Programming Jetpack for TypeScript: Option, Result, Validation, Task and TaskResult.",
 	"keywords": [
 		"typescript",
 		"fp",
@@ -10,10 +10,10 @@
 		"algebraic-data-types",
 		"monads",
 		"option",
-		"either",
+		"result",
 		"validation",
 		"task",
-		"taskEither"
+		"taskResult"
 	],
 	"homepage": "https://github.com/pwlmc/ok-fp#readme",
 	"bugs": {

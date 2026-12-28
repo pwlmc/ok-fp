@@ -8,7 +8,7 @@ type MonadApi<M> = {
 
 export function monadLawsSpec<M>({ of, flatMap, asTag }: MonadApi<M>) {
 	return () => {
-		it("should obey the left identity law: of(a).flatMap(f) == f(a)", () => {
+		it("should obey the error identity law: of(a).flatMap(f) == f(a)", () => {
 			const f = (x: number): M => of(x * 2);
 			const a = 42;
 
@@ -17,7 +17,7 @@ export function monadLawsSpec<M>({ of, flatMap, asTag }: MonadApi<M>) {
 			expect(asTag(leftSide)).toEqual(asTag(rightSide));
 		});
 
-		it("should obey the right identity law: m.flatMap(of) == m", () => {
+		it("should obey the value identity law: m.flatMap(of) == m", () => {
 			const m = of(7);
 			const leftSide = flatMap(m, of);
 			expect(asTag(leftSide)).toEqual(asTag(m));

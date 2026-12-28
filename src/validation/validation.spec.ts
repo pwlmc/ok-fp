@@ -13,7 +13,7 @@ describe("validation", () => {
 				(v): v is string => v !== undefined,
 				() => "missing",
 			);
-			expect(result.toResult()).toEqual(valid("a").toResult());
+			expect(result.toObject()).toEqual(valid("a").toObject());
 		});
 
 		it("should narrow the valid type with an inferred type predicate", () => {
@@ -23,7 +23,7 @@ describe("validation", () => {
 				(v) => v !== undefined,
 				() => "missing",
 			);
-			expect(result.toResult()).toEqual({ ok: false, errors: ["missing"] });
+			expect(result.toObject()).toEqual({ ok: false, errors: ["missing"] });
 		});
 
 		it("should pass the valid value to onInvalid", () => {
@@ -31,7 +31,7 @@ describe("validation", () => {
 				(n) => n > 3,
 				(n) => `${n} is too small`,
 			);
-			expect(result.toResult()).toEqual({
+			expect(result.toObject()).toEqual({
 				ok: false,
 				errors: ["2 is too small"],
 			});
@@ -42,7 +42,7 @@ describe("validation", () => {
 				(n) => n > 3,
 				() => "too small",
 			);
-			expect(result.toResult()).toEqual(valid(5).toResult());
+			expect(result.toObject()).toEqual(valid(5).toObject());
 		});
 
 		it("should return the same validation when predicate returns true", () => {
@@ -60,7 +60,7 @@ describe("validation", () => {
 				(x) => x > 0,
 				() => "Must be positive",
 			);
-			expect(result.toResult()).toEqual({
+			expect(result.toObject()).toEqual({
 				ok: false,
 				errors: ["Must be positive"],
 			});
@@ -80,7 +80,7 @@ describe("validation", () => {
 
 		it("should map valid value", () => {
 			const v = valid(2);
-			expect(v.map(mapper).toResult()).toEqual(valid(4).toResult());
+			expect(v.map(mapper).toObject()).toEqual(valid(4).toObject());
 		});
 
 		it("should not change the invalid value", () => {
@@ -98,24 +98,24 @@ describe("validation", () => {
 	describe("ap", () => {
 		it("should apply the function to the valid value", () => {
 			const v = valid((n: number) => n * 2).ap(valid(3));
-			expect(v.toResult()).toEqual(valid(6).toResult());
+			expect(v.toObject()).toEqual(valid(6).toObject());
 		});
 
 		it("should return invalid when the function is invalid", () => {
 			const v = invalid<string, (n: number) => number>("fn error").ap(valid(3));
-			expect(v.toResult()).toEqual(invalid("fn error").toResult());
+			expect(v.toObject()).toEqual(invalid("fn error").toObject());
 		});
 
 		it("should return invalid when the argument is invalid", () => {
 			const v = valid((n: number) => n * 2).ap(invalid("arg error"));
-			expect(v.toResult()).toEqual(invalid("arg error").toResult());
+			expect(v.toObject()).toEqual(invalid("arg error").toObject());
 		});
 
 		it("should accumulate errors when both are invalid", () => {
 			const v = invalid<string, (n: number) => number>("fn error").ap(
 				invalid("arg error"),
 			);
-			expect(v.toResult()).toEqual({
+			expect(v.toObject()).toEqual({
 				ok: false,
 				errors: ["fn error", "arg error"],
 			});
@@ -191,37 +191,37 @@ describe("validation", () => {
 	describe("zip", () => {
 		it("should return a validation of tuple on valid values", () => {
 			const v = valid(2).zip(valid("two"));
-			expect(v.toResult()).toEqual(valid([2, "two"]).toResult());
+			expect(v.toObject()).toEqual(valid([2, "two"]).toObject());
 		});
 
 		it("should accumulate errors when both are invalid", () => {
 			const v = invalid<string, number>("e1").zip(
 				invalid<string, string>("e2"),
 			);
-			expect(v.toResult()).toEqual({ ok: false, errors: ["e1", "e2"] });
+			expect(v.toObject()).toEqual({ ok: false, errors: ["e1", "e2"] });
 		});
 
 		it("should return invalid when first is invalid", () => {
 			expect(
-				invalid<string, number>("e1").zip(valid("two")).toResult(),
+				invalid<string, number>("e1").zip(valid("two")).toObject(),
 			).toEqual({ ok: false, errors: ["e1"] });
 		});
 
 		it("should return invalid when second is invalid", () => {
-			expect(valid(2).zip(invalid<string, string>("e2")).toResult()).toEqual({
+			expect(valid(2).zip(invalid<string, string>("e2")).toObject()).toEqual({
 				ok: false,
 				errors: ["e2"],
 			});
 		});
 	});
 
-	describe("toResult", () => {
+	describe("toObject", () => {
 		it("should return ok result with value on valid", () => {
-			expect(valid(42).toResult()).toEqual({ ok: true, value: 42 });
+			expect(valid(42).toObject()).toEqual({ ok: true, value: 42 });
 		});
 
 		it("should return not ok result with errors on invalid", () => {
-			expect(invalid("error").toResult()).toEqual({
+			expect(invalid("error").toObject()).toEqual({
 				ok: false,
 				errors: ["error"],
 			});
@@ -233,7 +233,7 @@ describe("validation", () => {
 		functorLawsSpec<Validation<never, number>>({
 			of: (value) => valid(value),
 			map: (v, mapper) => v.map(mapper),
-			asTag: (v) => v.toResult(),
+			asTag: (v) => v.toObject(),
 		}),
 	);
 
@@ -243,7 +243,7 @@ describe("validation", () => {
 			of: (value) => valid(value),
 			ap: (v, arg) =>
 				(v as Validation<never, (arg: unknown) => unknown>).ap(arg),
-			asTag: (v) => v.toResult(),
+			asTag: (v) => v.toObject(),
 		}),
 	);
 });

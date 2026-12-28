@@ -7,10 +7,10 @@
 OK-FP is a small, focused functional programming toolkit for TypeScript.
 
 It provides a minimal set of **Effect Data Types**: [`Option<T>`](https://pwlmc.github.io/ok-fp/option) for optional values,
-[`Either<E, T>`](https://pwlmc.github.io/ok-fp/either) for computations that fail with a typed error,
+[`Result<T, E>`](https://pwlmc.github.io/ok-fp/result) for computations that fail with a typed error,
 [`Validation<E, T>`](https://pwlmc.github.io/ok-fp/validation) for accumulating all errors instead of stopping at the
 first one, [`Task<T>`](https://pwlmc.github.io/ok-fp/task) for lazy async computations with no expected failures, and
-[`TaskEither<E, T>`](https://pwlmc.github.io/ok-fp/task-either) for lazy async computations that can fail with a typed
+[`TaskResult<T, E>`](https://pwlmc.github.io/ok-fp/task-result) for lazy async computations that can fail with a typed
 error.
 
 ## Installation

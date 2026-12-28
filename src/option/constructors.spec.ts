@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { left, right } from "../either/constructors.js";
-import { fromEither, fromNullable, none, some } from "./constructors.js";
+import { err, ok } from "../result/constructors.js";
+import { fromNullable, fromResult, none, some } from "./constructors.js";
 
 describe("option constructors", () => {
 	describe("some", () => {
@@ -26,14 +26,14 @@ describe("option constructors", () => {
 		});
 	});
 
-	describe("fromEither", () => {
-		it("should create some when wither is right", () => {
-			const opt = fromEither(right(2));
+	describe("fromResult", () => {
+		it("should create some when wither is value", () => {
+			const opt = fromResult(ok(2));
 			expect(opt.toNullable()).toBe(2);
 		});
 
 		it("should create none when predicate returns false", () => {
-			const opt = fromEither(left(2));
+			const opt = fromResult(err(2));
 			expect(opt.toNullable()).toBe(null);
 		});
 	});

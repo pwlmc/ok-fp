@@ -1,7 +1,7 @@
 ---
 description: >-
-  Learn what effect data types are, why they are called that, and how Option, Either, Validation,
-  Task, and TaskEither in OK-FP use them.
+  Learn what effect data types are, why they are called that, and how Option, Result, Validation,
+  Task, and TaskResult in OK-FP use them.
 ---
 
 # Overview
@@ -29,24 +29,24 @@ some("Alice")
   .getOrElse(() => "User not found");
 ```
 
-### `Either<E, T>`
+### `Result<T, E>`
 
-Success or typed error. Stops at the first failure. See [`Either<E, T>`](/either).
+Success or typed error. Stops at the first failure. See [`Result<T, E>`](/result).
 
 ```ts
-import { right } from "ok-fp";
+import { ok } from "ok-fp";
 
-right(25)
+ok(25)
   .map((age) => age + 1)
   .match(
-    (err) => `Error: ${err}`,
     (age) => `Age: ${age}`,
+    (err) => `Error: ${err}`,
   );
 ```
 
 ### `Validation<E, T>`
 
-Like Either, but accumulates **all** errors. Ideal for forms and config. See [`Validation<E, T>`](/validation).
+Like Result, but accumulates **all** errors. Ideal for forms and config. See [`Validation<E, T>`](/validation).
 
 ```ts
 import { invalid, map2 } from "ok-fp";
@@ -70,14 +70,14 @@ Task.fromCallback<string>((resolve) => setTimeout(() => resolve("Ada"), 100))
   .run();
 ```
 
-### `TaskEither<E, T>`
+### `TaskResult<T, E>`
 
-Lazy async with typed errors. Combines Task and Either. See [`TaskEither<E, T>`](/task-either).
+Lazy async with typed errors. Combines Task and Result. See [`TaskResult<T, E>`](/task-result).
 
 ```ts
-import { TaskEither } from "ok-fp";
+import { TaskResult } from "ok-fp";
 
-const fetchUser = TaskEither.fromPromise(
+const fetchUser = TaskResult.fromPromise(
   () => fetch("/api/user").then((r) => r.json()),
   (err) => `Failed: ${err}`,
 );
@@ -111,17 +111,17 @@ console.log(greeting); // "Hello, Foo!" or "User not found"
 
 Using Effect Data Types makes code easier to reason about:
 
-- **Expected errors are part of the type.** `Option<T>` tells you a value may be absent, and `Either<E, T>`,
-  `Validation<E, T>`, and `TaskEither<E, T>` tell you exactly which failures to expect. The compiler reminds you to
+- **Expected errors are part of the type.** `Option<T>` tells you a value may be absent, and `Result<T, E>`,
+  `Validation<E, T>`, and `TaskResult<T, E>` tell you exactly which failures to expect. The compiler reminds you to
   handle them. Unexpected errors (bugs) still throw, see [Two Types of Errors](/two-types-of-errors).
 - **Business logic is separated from effect handling.** You write plain functions on `T` and pass them to `map`. Absence
   and expected failures are handled separately from your logic, in one place, and exceptions from code you do not
-  control are converted at the boundary with `Either.tryCatch` or `TaskEither.fromPromise`.
+  control are converted at the boundary with `Result.tryCatch` or `TaskResult.fromPromise`.
 - **The happy path reads top to bottom.** A pipeline of `map` calls does not need an `if` after every step. The first
   absence or failure short-circuits the rest.
-- **One API to learn.** Once you know `map` on `Option`, you know it on `Either`, `Task`, and the others.
-- **Types are easy to swap as requirements grow.** Move from `Option` to `Either` when you need to say why a value is
-  missing, or from `Either` to `Validation` when you need to report every error from several independent checks. The
+- **One API to learn.** Once you know `map` on `Option`, you know it on `Result`, `Task`, and the others.
+- **Types are easy to swap as requirements grow.** Move from `Option` to `Result` when you need to say why a value is
+  missing, or from `Result` to `Validation` when you need to report every error from several independent checks. The
   code around it barely changes.
 - **Effects are values.** A `Task` is a description you can pass around, store, and combine before anything runs.
 
