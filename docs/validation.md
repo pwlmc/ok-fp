@@ -199,7 +199,7 @@ valid("hello"); // valid("hello")
 invalid<E, T = never>(error: E): Validation<T, E>
 ```
 
-Create a Validation containing a single error. The error is wrapped in an array internally.
+Create a Validation containing a single error. The Validation wraps the error in an array.
 
 ```ts
 import { invalid } from "ok-fp";
@@ -252,7 +252,7 @@ Validation.fromOption(none(), () => "missing"); // invalid(["missing"])
 map<U>(mapper: (value: T) => U): Validation<U, E>
 ```
 
-Transform the Valid value. Invalid is passed through unchanged.
+Transform the Valid value. Invalid passes through unchanged.
 
 ```ts
 import { invalid, valid } from "ok-fp";
@@ -274,7 +274,7 @@ filterOrElse<U extends T, F>(
 ```
 
 Keep the Valid value only if the predicate holds. Returns Invalid with the provided error otherwise. `onInvalid`
-receives the rejected value. When the predicate is a type guard, the Valid type is narrowed.
+receives the rejected value. When the predicate is a type guard, it narrows the Valid type.
 
 ```ts
 import { invalid, valid } from "ok-fp";
@@ -311,7 +311,7 @@ valid<string | undefined>(undefined).filterOrElse(
 ap<EE, A, U>(this: Validation<(a: A) => U, E>, arg: Validation<A, EE>): Validation<U, E | EE>
 ```
 
-Apply a function wrapped in a Validation to a value wrapped in a Validation. Unlike `Result.ap`, if both are Invalid **errors are accumulated**.
+Apply a function wrapped in a Validation to a value wrapped in a Validation. Unlike `Result.ap`, if both are Invalid, it **accumulates the errors**.
 
 ```ts
 import { invalid, valid } from "ok-fp";

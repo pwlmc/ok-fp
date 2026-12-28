@@ -178,8 +178,8 @@ TaskResult.fromPromise<T, E>(
 ): TaskResult<T, E>
 ```
 
-Create a TaskResult from a lazy Promise-returning thunk. The thunk is not called until `.run()` is invoked. A
-rejection becomes `Err`: when `onThrow` is omitted the rejected value is preserved as `unknown`.
+Create a TaskResult from a lazy Promise-returning thunk. The thunk does not run until you call `.run()`. A
+rejection becomes `Err`. If you omit `onThrow`, the rejected value stays `unknown`.
 
 ```ts
 import { TaskResult } from "ok-fp";
@@ -242,7 +242,7 @@ filterOrElse<U extends T, F>(
 ```
 
 Keep the Ok value only if the predicate holds. Resolves to Err with the provided error otherwise. `onErr`
-receives the rejected value. When the predicate is a type guard, the Ok type is narrowed.
+receives the rejected value. When the predicate is a type guard, it narrows the Ok type.
 
 ```ts
 import { taskErr, taskOk } from "ok-fp";
@@ -337,7 +337,7 @@ taskErr("error").orElse(() => taskErr("still bad")).run(); // Err("still bad")
 zip<EE, A>(other: TaskResult<A, EE>): TaskResult<readonly [T, A], E | EE>
 ```
 
-Combine two `TaskResult` values into a tuple. Both are run concurrently. Returns the first `Err` if either fails.
+Combine two `TaskResult` values into a tuple. It runs both concurrently. Returns the first `Err` if either fails.
 
 ```ts
 import { taskErr, taskOk } from "ok-fp";
@@ -354,7 +354,7 @@ taskOk("Alice").zip(taskErr("No age")); // resolves to Err("No age")
 ap<EE, A, U>(this: TaskResult<(a: A) => U, E>, arg: TaskResult<A, EE>): TaskResult<U, E | EE>
 ```
 
-Apply a function wrapped in a `TaskResult` to a value wrapped in a `TaskResult`. Both are run concurrently.
+Apply a function wrapped in a `TaskResult` to a value wrapped in a `TaskResult`. It runs both concurrently.
 
 ```ts
 import { taskErr, taskOk } from "ok-fp";
@@ -448,7 +448,7 @@ await taskErr("error").getOrElse(() => 0).run();   // 0
 run(): Promise<Result<T, E>>
 ```
 
-Execute the `TaskResult` and return the resulting Promise. Nothing runs until this is called.
+Execute the `TaskResult` and return the resulting Promise. Nothing runs until you call this.
 
 ```ts
 import { taskErr, taskOk } from "ok-fp";
@@ -567,7 +567,7 @@ TaskResult.all<T, E>(
 
 Run all `TaskResult` values concurrently and collect their `Ok` values into an array. Returns the first `Err` if any fails.
 ::: tip Prefer the free function
-`allTaskResults(taskResults)` is equivalent to `TaskResult.all(taskResults)` and is recommended for most call sites.
+`allTaskResults(taskResults)` is equivalent to `TaskResult.all(taskResults)`. Use it at most call sites.
 :::
 
 ```ts
