@@ -14,7 +14,7 @@ import { createTask, type Task } from "./task.js";
  * ```
  */
 export function task<T>(value: T): Task<T> {
-	return createTask(() => Promise.resolve(value));
+  return createTask(() => Promise.resolve(value));
 }
 
 /**
@@ -35,8 +35,6 @@ export function task<T>(value: T): Task<T> {
  * await delayed.run(); // 42
  * ```
  */
-export function fromCallback<T>(
-	register: (resolve: (value: T) => void) => void,
-): Task<T> {
-	return createTask(() => new Promise<T>((resolve) => register(resolve)));
+export function fromCallback<T>(register: (resolve: (value: T) => void) => void): Task<T> {
+  return createTask(() => new Promise<T>((resolve) => register(resolve)));
 }

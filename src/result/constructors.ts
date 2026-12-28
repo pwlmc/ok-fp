@@ -15,7 +15,7 @@ import { createResult, type Result } from "./result.js";
  * ```
  */
 export function err<E, T = never>(error: E): Result<T, E> {
-	return createResult({ err: error });
+  return createResult({ err: error });
 }
 
 /**
@@ -32,7 +32,7 @@ export function err<E, T = never>(error: E): Result<T, E> {
  * ```
  */
 export function ok<T, E = never>(value: T): Result<T, E> {
-	return createResult({ ok: value });
+  return createResult({ ok: value });
 }
 
 /**
@@ -54,10 +54,10 @@ export function ok<T, E = never>(value: T): Result<T, E> {
  * ```
  */
 export function fromNullable<T, E>(
-	nullable: T | null | undefined,
-	onNullish: () => E,
+  nullable: T | null | undefined,
+  onNullish: () => E,
 ): Result<T, E> {
-	return nullable != null ? ok<T, E>(nullable) : err<E, T>(onNullish());
+  return nullable != null ? ok<T, E>(nullable) : err<E, T>(onNullish());
 }
 
 /**
@@ -80,19 +80,13 @@ export function fromNullable<T, E>(
  * ```
  */
 export function tryCatch<T>(fn: () => T): Result<T, unknown>;
-export function tryCatch<T, E>(
-	fn: () => T,
-	onThrow: (err: unknown) => E,
-): Result<T, E>;
-export function tryCatch<T, E>(
-	fn: () => T,
-	onThrow?: (err: unknown) => E,
-): Result<T, unknown> {
-	try {
-		return ok(fn());
-	} catch (thrown) {
-		return err(onThrow ? onThrow(thrown) : thrown);
-	}
+export function tryCatch<T, E>(fn: () => T, onThrow: (err: unknown) => E): Result<T, E>;
+export function tryCatch<T, E>(fn: () => T, onThrow?: (err: unknown) => E): Result<T, unknown> {
+  try {
+    return ok(fn());
+  } catch (thrown) {
+    return err(onThrow ? onThrow(thrown) : thrown);
+  }
 }
 
 /**
@@ -110,12 +104,9 @@ export function tryCatch<T, E>(
  * fromOption(none(), () => "empty")     // Err("empty")
  * ```
  */
-export function fromOption<T, E>(
-	opt: Option<T>,
-	onNone: () => E,
-): Result<T, E> {
-	return opt.match(
-		(value) => ok<T, E>(value),
-		() => err<E, T>(onNone()),
-	);
+export function fromOption<T, E>(opt: Option<T>, onNone: () => E): Result<T, E> {
+  return opt.match(
+    (value) => ok<T, E>(value),
+    () => err<E, T>(onNone()),
+  );
 }

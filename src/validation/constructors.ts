@@ -14,7 +14,7 @@ import { createValidation, type Validation } from "./validation.js";
  * ```
  */
 export function valid<T, E = never>(value: T): Validation<T, E> {
-	return createValidation({ valid: value });
+  return createValidation({ valid: value });
 }
 
 /**
@@ -29,7 +29,7 @@ export function valid<T, E = never>(value: T): Validation<T, E> {
  * ```
  */
 export function invalid<E, T = never>(error: E): Validation<T, E> {
-	return createValidation({ invalid: [error] });
+  return createValidation({ invalid: [error] });
 }
 
 /**
@@ -46,10 +46,10 @@ export function invalid<E, T = never>(error: E): Validation<T, E> {
  * ```
  */
 export function fromResult<T, E>(result: Result<T, E>): Validation<T, E> {
-	return result.match(
-		(value) => valid<T, E>(value),
-		(error) => invalid<E, T>(error),
-	);
+  return result.match(
+    (value) => valid<T, E>(value),
+    (error) => invalid<E, T>(error),
+  );
 }
 
 /**
@@ -66,12 +66,9 @@ export function fromResult<T, E>(result: Result<T, E>): Validation<T, E> {
  * fromOption(none(), () => "missing")     // Invalid(["missing"])
  * ```
  */
-export function fromOption<T, E>(
-	opt: Option<T>,
-	onNone: () => E,
-): Validation<T, E> {
-	return opt.match(
-		(value) => valid<T, E>(value),
-		() => invalid<E, T>(onNone()),
-	);
+export function fromOption<T, E>(opt: Option<T>, onNone: () => E): Validation<T, E> {
+  return opt.match(
+    (value) => valid<T, E>(value),
+    () => invalid<E, T>(onNone()),
+  );
 }

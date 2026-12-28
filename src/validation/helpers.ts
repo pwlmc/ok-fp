@@ -13,22 +13,20 @@ import { createValidation, type Validation } from "./validation.js";
  * sequence([valid(1), invalid("e1"), invalid("e2")]) // Invalid(["e1", "e2"])
  * ```
  */
-export function sequence<T, E>(
-	validations: readonly Validation<T, E>[],
-): Validation<T[], E> {
-	const errors: E[] = [];
-	const values: T[] = [];
+export function sequence<T, E>(validations: readonly Validation<T, E>[]): Validation<T[], E> {
+  const errors: E[] = [];
+  const values: T[] = [];
 
-	for (const v of validations) {
-		v.match(
-			(value) => values.push(value),
-			(errs) => errors.push(...errs),
-		);
-	}
+  for (const v of validations) {
+    v.match(
+      (value) => values.push(value),
+      (errs) => errors.push(...errs),
+    );
+  }
 
-	return errors.length > 0
-		? createValidation({ invalid: errors })
-		: createValidation({ valid: values });
+  return errors.length > 0
+    ? createValidation({ invalid: errors })
+    : createValidation({ valid: values });
 }
 
 /**
@@ -36,22 +34,22 @@ export function sequence<T, E>(
  * Accumulates all errors in input order.
  */
 export function traverse<A, B, E>(
-	values: readonly A[],
-	mapper: (value: A) => Validation<B, E>,
+  values: readonly A[],
+  mapper: (value: A) => Validation<B, E>,
 ): Validation<B[], E> {
-	const errors: E[] = [];
-	const out: B[] = [];
+  const errors: E[] = [];
+  const out: B[] = [];
 
-	for (const value of values) {
-		const result = mapper(value).toObject();
-		if (result.ok) {
-			out.push(result.value);
-		} else {
-			errors.push(...result.errors);
-		}
-	}
+  for (const value of values) {
+    const result = mapper(value).toObject();
+    if (result.ok) {
+      out.push(result.value);
+    } else {
+      errors.push(...result.errors);
+    }
+  }
 
-	return errors.length > 0
-		? createValidation({ invalid: errors })
-		: createValidation({ valid: out });
+  return errors.length > 0
+    ? createValidation({ invalid: errors })
+    : createValidation({ valid: out });
 }
