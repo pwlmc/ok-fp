@@ -6,10 +6,10 @@ export * from "./constructors.js";
 export * from "./model.js";
 
 export const Option = {
-	fromNullable,
-	fromResult,
-	sequence,
-	traverse,
+  fromNullable,
+  fromResult,
+  sequence,
+  traverse,
 };
 
 export type Option<T> = OptionType<T>;

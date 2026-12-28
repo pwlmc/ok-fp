@@ -15,17 +15,17 @@ import type { Result } from "./result.js";
  * ```
  */
 export function sequence<T, E>(results: Result<T, E>[]): Result<T[], E> {
-	const out: T[] = [];
+  const out: T[] = [];
 
-	for (const item of results) {
-		const result = item.toObject();
-		if (!result.ok) {
-			return err(result.error);
-		}
-		out.push(result.value);
-	}
+  for (const item of results) {
+    const result = item.toObject();
+    if (!result.ok) {
+      return err(result.error);
+    }
+    out.push(result.value);
+  }
 
-	return ok(out);
+  return ok(out);
 }
 
 /**
@@ -33,18 +33,18 @@ export function sequence<T, E>(results: Result<T, E>[]): Result<T[], E> {
  * Stops at the first Err without mapping the remaining values.
  */
 export function traverse<A, B, E>(
-	values: readonly A[],
-	mapper: (value: A) => Result<B, E>,
+  values: readonly A[],
+  mapper: (value: A) => Result<B, E>,
 ): Result<B[], E> {
-	const out: B[] = [];
+  const out: B[] = [];
 
-	for (const value of values) {
-		const result = mapper(value).toObject();
-		if (!result.ok) {
-			return err(result.error);
-		}
-		out.push(result.value);
-	}
+  for (const value of values) {
+    const result = mapper(value).toObject();
+    if (!result.ok) {
+      return err(result.error);
+    }
+    out.push(result.value);
+  }
 
-	return ok(out);
+  return ok(out);
 }

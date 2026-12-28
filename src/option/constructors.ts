@@ -13,7 +13,7 @@ import { createOption, type Option } from "./option.js";
  * @returns An {@link Option} containing the provided value.
  */
 export function some<T>(some: T): Option<T> {
-	return createOption({ some });
+  return createOption({ some });
 }
 
 /**
@@ -28,7 +28,7 @@ export function some<T>(some: T): Option<T> {
  * ```
  */
 export function none<T>(): Option<T> {
-	return createOption<T>(NONE);
+  return createOption<T>(NONE);
 }
 
 /**
@@ -46,7 +46,7 @@ export function none<T>(): Option<T> {
  * @returns An {@link Option} that is `Some` when the value is present, otherwise `None`.
  */
 export function fromNullable<T>(nullable: null | undefined | T): Option<T> {
-	return nullable == null ? none() : some<T>(nullable);
+  return nullable == null ? none() : some<T>(nullable);
 }
 
 /**
@@ -70,8 +70,8 @@ export function fromNullable<T>(nullable: null | undefined | T): Option<T> {
  * ```
  */
 export function fromResult<T, E>(result: Result<T, E>): Option<T> {
-	return result.match(
-		(value) => some(value),
-		() => none<T>(),
-	);
+  return result.match(
+    (value) => some(value),
+    () => none<T>(),
+  );
 }

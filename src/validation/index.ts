@@ -6,10 +6,10 @@ export * from "./constructors.js";
 export * from "./model.js";
 
 export const Validation = {
-	fromResult,
-	fromOption,
-	sequence,
-	traverse,
+  fromResult,
+  fromOption,
+  sequence,
+  traverse,
 };
 
 export type Validation<T, E> = ValidationType<T, E>;

@@ -7,9 +7,9 @@ export type Result<T, E> = ResultType<T, E>;
 export * from "./model.js";
 
 export const Result = {
-	fromNullable,
-	fromOption,
-	tryCatch,
-	sequence,
-	traverse,
+  fromNullable,
+  fromOption,
+  tryCatch,
+  sequence,
+  traverse,
 };

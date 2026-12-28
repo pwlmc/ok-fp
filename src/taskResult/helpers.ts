@@ -15,20 +15,18 @@ import { createTaskResult, type TaskResult } from "./taskResult.js";
  * await allTaskResults([taskOk(1), taskErr("err"), taskOk(3)]).run() // Err("err")
  * ```
  */
-export function allTaskResults<T, E>(
-	taskResults: TaskResult<T, E>[],
-): TaskResult<T[], E> {
-	return createTaskResult(() =>
-		Promise.all(taskResults.map((te) => te.run())).then((results) => {
-			const out: T[] = [];
-			for (const item of results) {
-				const result = item.toObject();
-				if (!result.ok) {
-					return err<E, T[]>(result.error);
-				}
-				out.push(result.value);
-			}
-			return ok<T[], E>(out);
-		}),
-	);
+export function allTaskResults<T, E>(taskResults: TaskResult<T, E>[]): TaskResult<T[], E> {
+  return createTaskResult(() =>
+    Promise.all(taskResults.map((te) => te.run())).then((results) => {
+      const out: T[] = [];
+      for (const item of results) {
+        const result = item.toObject();
+        if (!result.ok) {
+          return err<E, T[]>(result.error);
+        }
+        out.push(result.value);
+      }
+      return ok<T[], E>(out);
+    }),
+  );
 }

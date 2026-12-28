@@ -7,8 +7,8 @@ export * from "./helpers.js";
 export type { TaskValue } from "./model.js";
 
 export const Task = {
-	fromCallback,
-	all: allTasks,
+  fromCallback,
+  all: allTasks,
 };
 
 export type Task<T> = TaskType<T>;
