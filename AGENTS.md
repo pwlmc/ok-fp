@@ -79,7 +79,7 @@ After a batch of code changes, verify that QA scripts pass (`lint`, `typecheck`,
 - Functional style. Prefer `const`, pure functions, and immutable data.
 - No classes except for the effect type implementations.
 - ESM imports with `.js` extensions (e.g., `import foo from "./foo.js"`).
-- Use oxlint for linting and oxfmt for formatting (including import order). Do not override their rules without
+- Use oxlint for linting and oxfmt for formatting. Do not override their rules without
   discussion.
 
 ### Writing Style
