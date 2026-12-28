@@ -8,7 +8,6 @@ Single-package library (not a monorepo):
 
 - `src/` - Source code, one directory per effect type
 - `docs/` - VitePress documentation site
-- `decisions/` - Architecture Decision Records (ADRs)
 - `dist/` - Build output (not committed)
 
 Each effect type follows the same layout:
@@ -91,6 +90,15 @@ comments, commit messages, PR descriptions, and changelog entries. It applies AS
 - Never use em dashes in docs, comments, or commit messages. Use commas, periods, or parentheses instead.
 - Markdown files (docs, ADRs) should have lines wrapped at 120 characters max.
 
+### Comments and READMEs
+
+- Never change a README file (`README.md` or any other README) without the user's approval. Ask first.
+- Never write code comments. This covers `//` comments and `/* */` comments.
+- The only comments you may add or change are JSDoc comments (`/** */`) that are part of the public documentation.
+- Tool directives are not prose comments, for example `biome-ignore`. Keep the ones that exist. Add a new one only when
+  no code change can fix the lint error, and tell the user.
+- Explain code in the commit message or in the PR description, not in a comment.
+
 ### Testing
 
 - Co-locate tests with source: `foo.ts` -> `foo.spec.ts`
@@ -98,12 +106,6 @@ comments, commit messages, PR descriptions, and changelog entries. It applies AS
 - Name every test case using the `it("should ...", ...)` convention.
 - Test behavior, not implementation. Prefer testing public API surfaces.
 - Algebraic law tests (functor, monad, applicative) use shared helpers from `src/testUtils/`
-
-### Architecture Decisions
-
-- Architectural decisions are recorded as ADRs in `decisions/`, using the template in `decisions/adr-template.md`.
-- Read existing ADRs before proposing changes that contradict them.
-- When a decision is made that affects the project's architecture, create a new ADR.
 
 ### Commits & PRs
 
