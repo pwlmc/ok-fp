@@ -8,13 +8,12 @@ Single-package library (not a monorepo):
 
 - `src/` - Source code, one directory per effect type
 - `docs/` - VitePress documentation site
-- `decisions/` - Architecture Decision Records (ADRs)
 - `dist/` - Build output (not committed)
 
 Each effect type follows the same layout:
 
 - `src/{type}/` - Implementation directory
-- `src/{type}.ts` - Barrel re-export
+- `src/{type}/index.ts` - Barrel re-export
 - `src/{type}/model.ts` - Type definitions
 - `src/{type}/constructors.ts` - Factory functions
 - `src/{type}/helpers.ts` - Utility functions
@@ -48,11 +47,14 @@ npm run docs:build    # Build docs
 - Tests are co-located with source files using `.spec.ts` suffix
 - Imports use `.js` extensions (ESM convention for TypeScript)
 - `clearMocks: true` is set globally in vitest config. No need to manually reset mocks.
-- Each effect type has its own barrel export in `src/{type}.ts`
-- Package exports are per-effect: `ok-fp/option`, `ok-fp/result`, `ok-fp/validation`, `ok-fp/task`, `ok-fp/taskResult`
+- Each effect type has its own barrel export in `src/{type}/index.ts`. The package has one entry point, `ok-fp`, which
+  re-exports all effects from `src/index.ts`.
 - Test utilities for algebraic laws (functor, monad, applicative) live in `src/testUtils/`
 
 ## Agent Guidelines
+
+`AGENTS.md` is the single source of truth for all coding agents. `CLAUDE.md` only imports this file. Change rules here,
+not there.
 
 ### Permissions
 
@@ -79,9 +81,23 @@ After a batch of code changes, verify that QA scripts pass (`lint`, `typecheck`,
 
 ### Writing Style
 
+Use the `asd-ste100` skill (`.agents/skills/asd-ste100/SKILL.md`) for all text you write: docs, ADRs, JSDoc, code
+comments, commit messages, PR descriptions, and changelog entries. It applies ASD-STE100 Simplified Technical English.
+
+- Docs, ADRs, JSDoc, comments, commits, PRs, changelog: use the skill's STE-flavored mode.
+- Error messages and other text that a program or an agent parses: use the skill's strict mode.
 - Be strict and concise. No filler, no fluff.
 - Never use em dashes in docs, comments, or commit messages. Use commas, periods, or parentheses instead.
 - Markdown files (docs, ADRs) should have lines wrapped at 120 characters max.
+
+### Comments and READMEs
+
+- Never change a README file (`README.md` or any other README) without the user's approval. Ask first.
+- Never write code comments. This covers `//` comments and `/* */` comments.
+- The only comments you may add or change are JSDoc comments (`/** */`) that are part of the public documentation.
+- Tool directives are not prose comments, for example `biome-ignore`. Keep the ones that exist. Add a new one only when
+  no code change can fix the lint error, and tell the user.
+- Explain code in the commit message or in the PR description, not in a comment.
 
 ### Testing
 
@@ -90,12 +106,6 @@ After a batch of code changes, verify that QA scripts pass (`lint`, `typecheck`,
 - Name every test case using the `it("should ...", ...)` convention.
 - Test behavior, not implementation. Prefer testing public API surfaces.
 - Algebraic law tests (functor, monad, applicative) use shared helpers from `src/testUtils/`
-
-### Architecture Decisions
-
-- Architectural decisions are recorded as ADRs in `decisions/`, using the template in `decisions/adr-template.md`.
-- Read existing ADRs before proposing changes that contradict them.
-- When a decision is made that affects the project's architecture, create a new ADR.
 
 ### Commits & PRs
 

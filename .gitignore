@@ -141,4 +141,5 @@ vite.config.ts.timestamp-*
 .vscode
 
 # Agents
-.claude
+.claude/*
+!.claude/skills
