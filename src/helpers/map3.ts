@@ -5,13 +5,11 @@ import type { TaskResult } from "../taskResult/taskResult.js";
 import type { Validation } from "../validation/validation.js";
 
 type Map3Applicative = {
-	map: (
-		mapper: (value: unknown) => (value: unknown) => (value: unknown) => unknown,
-	) => {
-		ap: (value: unknown) => {
-			ap: (value: unknown) => unknown;
-		};
-	};
+  map: (mapper: (value: unknown) => (value: unknown) => (value: unknown) => unknown) => {
+    ap: (value: unknown) => {
+      ap: (value: unknown) => unknown;
+    };
+  };
 };
 
 type Map3Mapper = (first: unknown, second: unknown, third: unknown) => unknown;
@@ -33,10 +31,10 @@ type Map3Mapper = (first: unknown, second: unknown, third: unknown) => unknown;
  * ```
  */
 export function map3<A, B, C, D>(
-	first: Option<A>,
-	second: Option<B>,
-	third: Option<C>,
-	mapper: (first: A, second: B, third: C) => D,
+  first: Option<A>,
+  second: Option<B>,
+  third: Option<C>,
+  mapper: (first: A, second: B, third: C) => D,
 ): Option<D>;
 
 /**
@@ -56,10 +54,10 @@ export function map3<A, B, C, D>(
  * ```
  */
 export function map3<A, EA, B, EB, C, EC, D>(
-	first: Result<A, EA>,
-	second: Result<B, EB>,
-	third: Result<C, EC>,
-	mapper: (first: A, second: B, third: C) => D,
+  first: Result<A, EA>,
+  second: Result<B, EB>,
+  third: Result<C, EC>,
+  mapper: (first: A, second: B, third: C) => D,
 ): Result<D, EA | EB | EC>;
 
 /**
@@ -79,10 +77,10 @@ export function map3<A, EA, B, EB, C, EC, D>(
  * ```
  */
 export function map3<A, EA, B, EB, C, EC, D>(
-	first: Validation<A, EA>,
-	second: Validation<B, EB>,
-	third: Validation<C, EC>,
-	mapper: (first: A, second: B, third: C) => D,
+  first: Validation<A, EA>,
+  second: Validation<B, EB>,
+  third: Validation<C, EC>,
+  mapper: (first: A, second: B, third: C) => D,
 ): Validation<D, EA | EB | EC>;
 
 /**
@@ -96,10 +94,10 @@ export function map3<A, EA, B, EB, C, EC, D>(
  * @returns Task containing the combined result
  */
 export function map3<A, B, C, D>(
-	first: Task<A>,
-	second: Task<B>,
-	third: Task<C>,
-	mapper: (first: A, second: B, third: C) => D,
+  first: Task<A>,
+  second: Task<B>,
+  third: Task<C>,
+  mapper: (first: A, second: B, third: C) => D,
 ): Task<D>;
 
 /**
@@ -113,26 +111,20 @@ export function map3<A, B, C, D>(
  * @returns TaskResult containing the combined result, or the first Err
  */
 export function map3<A, EA, B, EB, C, EC, D>(
-	first: TaskResult<A, EA>,
-	second: TaskResult<B, EB>,
-	third: TaskResult<C, EC>,
-	mapper: (first: A, second: B, third: C) => D,
+  first: TaskResult<A, EA>,
+  second: TaskResult<B, EB>,
+  third: TaskResult<C, EC>,
+  mapper: (first: A, second: B, third: C) => D,
 ): TaskResult<D, EA | EB | EC>;
 
-export function map3(
-	first: unknown,
-	second: unknown,
-	third: unknown,
-	mapper: unknown,
-): unknown {
-	const applicative = first as Map3Applicative;
-	const combine = mapper as Map3Mapper;
+export function map3(first: unknown, second: unknown, third: unknown, mapper: unknown): unknown {
+  const applicative = first as Map3Applicative;
+  const combine = mapper as Map3Mapper;
 
-	return applicative
-		.map(
-			(firstValue) => (secondValue) => (thirdValue) =>
-				combine(firstValue, secondValue, thirdValue),
-		)
-		.ap(second)
-		.ap(third);
+  return applicative
+    .map(
+      (firstValue) => (secondValue) => (thirdValue) => combine(firstValue, secondValue, thirdValue),
+    )
+    .ap(second)
+    .ap(third);
 }

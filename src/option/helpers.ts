@@ -16,36 +16,33 @@ import type { Option } from "./option.js";
  * ```
  */
 export function sequence<T>(opts: Option<T>[]): Option<T[]> {
-	const out: T[] = [];
+  const out: T[] = [];
 
-	for (const opt of opts) {
-		const [value] = opt.toArray();
-		if (!value) {
-			return none<T[]>();
-		}
-		out.push(value);
-	}
+  for (const opt of opts) {
+    const [value] = opt.toArray();
+    if (!value) {
+      return none<T[]>();
+    }
+    out.push(value);
+  }
 
-	return some(out);
+  return some(out);
 }
 
 /**
  * Maps values to Options and collects their contents.
  * Stops at the first None without mapping the remaining values.
  */
-export function traverse<A, B>(
-	values: readonly A[],
-	mapper: (value: A) => Option<B>,
-): Option<B[]> {
-	const out: B[] = [];
+export function traverse<A, B>(values: readonly A[], mapper: (value: A) => Option<B>): Option<B[]> {
+  const out: B[] = [];
 
-	for (const value of values) {
-		const mapped = mapper(value).toArray();
-		if (mapped.length === 0) {
-			return none<B[]>();
-		}
-		out.push(mapped[0] as B);
-	}
+  for (const value of values) {
+    const mapped = mapper(value).toArray();
+    if (mapped.length === 0) {
+      return none<B[]>();
+    }
+    out.push(mapped[0] as B);
+  }
 
-	return some(out);
+  return some(out);
 }

@@ -40,7 +40,8 @@
 		"dist"
 	],
 	"scripts": {
-		"lint": "biome check src/",
+		"lint": "oxlint src/ && oxfmt --check src/",
+		"format": "oxfmt src/",
 		"test": "vitest",
 		"typecheck": "tsc --noEmit",
 		"build": "tsdown  --format esm --dts",
@@ -50,8 +51,9 @@
 		"docs:preview": "vitepress preview docs"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.4.4",
 		"@vitest/coverage-v8": "^4.0.18",
+		"oxfmt": "^0.85.0",
+		"oxlint": "^1.100.0",
 		"tsdown": "^0.20.3",
 		"typescript": "^5.9.3",
 		"vitepress": "^1.6.4",

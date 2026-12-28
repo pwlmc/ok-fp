@@ -28,13 +28,15 @@ Each effect type follows the same layout:
 - **Language:** TypeScript (strict mode)
 - **Build:** tsdown
 - **Test:** vitest (with `@vitest/coverage-v8`)
-- **Lint:** Biome
+- **Lint:** oxlint
+- **Format:** oxfmt
 - **Docs:** VitePress
 
 ## Commands
 
 ```bash
-npm run lint          # Run Biome check
+npm run lint          # Run oxlint and check formatting with oxfmt
+npm run format        # Format src/ with oxfmt
 npm run typecheck     # Run tsc --noEmit
 npm run test          # Run vitest
 npm run build         # Build with tsdown
@@ -77,7 +79,8 @@ After a batch of code changes, verify that QA scripts pass (`lint`, `typecheck`,
 - Functional style. Prefer `const`, pure functions, and immutable data.
 - No classes except for the effect type implementations.
 - ESM imports with `.js` extensions (e.g., `import foo from "./foo.js"`).
-- Use Biome for formatting and linting. Do not override Biome rules without discussion.
+- Use oxlint for linting and oxfmt for formatting. Do not override their rules without
+  discussion.
 
 ### Writing Style
 
@@ -95,7 +98,7 @@ comments, commit messages, PR descriptions, and changelog entries. It applies AS
 - Never change a README file (`README.md` or any other README) without the user's approval. Ask first.
 - Never write code comments. This covers `//` comments and `/* */` comments.
 - The only comments you may add or change are JSDoc comments (`/** */`) that are part of the public documentation.
-- Tool directives are not prose comments, for example `biome-ignore`. Keep the ones that exist. Add a new one only when
+- Tool directives are not prose comments, for example `oxlint-disable`. Keep the ones that exist. Add a new one only when
   no code change can fix the lint error, and tell the user.
 - Explain code in the commit message or in the PR description, not in a comment.
 

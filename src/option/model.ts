@@ -1,5 +1,5 @@
 export type Some<T> = {
-	some: T;
+  some: T;
 };
 
 export type None = symbol;

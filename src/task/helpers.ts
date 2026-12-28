@@ -12,5 +12,5 @@ import { createTask, type Task } from "./task.js";
  * ```
  */
 export function allTasks<T>(tasks: Task<T>[]): Task<T[]> {
-	return createTask(() => Promise.all(tasks.map((t) => t.run())));
+  return createTask(() => Promise.all(tasks.map((t) => t.run())));
 }

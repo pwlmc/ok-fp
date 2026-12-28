@@ -5,9 +5,9 @@ import type { TaskResult } from "../taskResult/taskResult.js";
 import type { Validation } from "../validation/validation.js";
 
 type Map2Applicative = {
-	map: (mapper: (value: unknown) => (value: unknown) => unknown) => {
-		ap: (value: unknown) => unknown;
-	};
+  map: (mapper: (value: unknown) => (value: unknown) => unknown) => {
+    ap: (value: unknown) => unknown;
+  };
 };
 
 type Map2Mapper = (first: unknown, second: unknown) => unknown;
@@ -28,9 +28,9 @@ type Map2Mapper = (first: unknown, second: unknown) => unknown;
  * ```
  */
 export function map2<A, B, C>(
-	first: Option<A>,
-	second: Option<B>,
-	mapper: (first: A, second: B) => C,
+  first: Option<A>,
+  second: Option<B>,
+  mapper: (first: A, second: B) => C,
 ): Option<C>;
 
 /**
@@ -49,9 +49,9 @@ export function map2<A, B, C>(
  * ```
  */
 export function map2<A, EA, B, EB, C>(
-	first: Result<A, EA>,
-	second: Result<B, EB>,
-	mapper: (first: A, second: B) => C,
+  first: Result<A, EA>,
+  second: Result<B, EB>,
+  mapper: (first: A, second: B) => C,
 ): Result<C, EA | EB>;
 
 /**
@@ -70,9 +70,9 @@ export function map2<A, EA, B, EB, C>(
  * ```
  */
 export function map2<A, EA, B, EB, C>(
-	first: Validation<A, EA>,
-	second: Validation<B, EB>,
-	mapper: (first: A, second: B) => C,
+  first: Validation<A, EA>,
+  second: Validation<B, EB>,
+  mapper: (first: A, second: B) => C,
 ): Validation<C, EA | EB>;
 
 /**
@@ -85,9 +85,9 @@ export function map2<A, EA, B, EB, C>(
  * @returns Task containing the combined result
  */
 export function map2<A, B, C>(
-	first: Task<A>,
-	second: Task<B>,
-	mapper: (first: A, second: B) => C,
+  first: Task<A>,
+  second: Task<B>,
+  mapper: (first: A, second: B) => C,
 ): Task<C>;
 
 /**
@@ -100,20 +100,16 @@ export function map2<A, B, C>(
  * @returns TaskResult containing the combined result, or the first Err
  */
 export function map2<A, EA, B, EB, C>(
-	first: TaskResult<A, EA>,
-	second: TaskResult<B, EB>,
-	mapper: (first: A, second: B) => C,
+  first: TaskResult<A, EA>,
+  second: TaskResult<B, EB>,
+  mapper: (first: A, second: B) => C,
 ): TaskResult<C, EA | EB>;
 
-export function map2(
-	first: unknown,
-	second: unknown,
-	mapper: unknown,
-): unknown {
-	const applicative = first as Map2Applicative;
-	const combine = mapper as Map2Mapper;
+export function map2(first: unknown, second: unknown, mapper: unknown): unknown {
+  const applicative = first as Map2Applicative;
+  const combine = mapper as Map2Mapper;
 
-	return applicative
-		.map((firstValue) => (secondValue) => combine(firstValue, secondValue))
-		.ap(second);
+  return applicative
+    .map((firstValue) => (secondValue) => combine(firstValue, secondValue))
+    .ap(second);
 }

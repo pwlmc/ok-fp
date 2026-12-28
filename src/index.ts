@@ -7,18 +7,8 @@ export type { Err, Ok, ResultObject, ResultValue } from "./result/model.js";
 export { allTasks, Task, task } from "./task/index.js";
 export type { TaskValue } from "./task/model.js";
 
-export {
-	allTaskResults,
-	TaskResult,
-	taskErr,
-	taskOk,
-} from "./taskResult/index.js";
+export { allTaskResults, TaskResult, taskErr, taskOk } from "./taskResult/index.js";
 export type { TaskResultValue } from "./taskResult/model.js";
 
 export { invalid, Validation, valid } from "./validation/index.js";
-export type {
-	Invalid,
-	Valid,
-	ValidationObject,
-	ValidationValue,
-} from "./validation/model.js";
+export type { Invalid, Valid, ValidationObject, ValidationValue } from "./validation/model.js";
