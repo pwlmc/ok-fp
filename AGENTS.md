@@ -49,7 +49,7 @@ npm run docs:build    # Build docs
 - Imports use `.js` extensions (ESM convention for TypeScript)
 - `clearMocks: true` is set globally in vitest config. No need to manually reset mocks.
 - Each effect type has its own barrel export in `src/{type}.ts`
-- Package exports are per-effect: `ok-fp/option`, `ok-fp/either`, `ok-fp/validation`, `ok-fp/task`, `ok-fp/taskEither`
+- Package exports are per-effect: `ok-fp/option`, `ok-fp/result`, `ok-fp/validation`, `ok-fp/task`, `ok-fp/taskResult`
 - Test utilities for algebraic laws (functor, monad, applicative) live in `src/testUtils/`
 
 ## Agent Guidelines

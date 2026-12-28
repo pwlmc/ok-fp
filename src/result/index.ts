@@ -1,12 +1,12 @@
 import { fromNullable, fromOption, tryCatch } from "./constructors.js";
-import type { Either as EitherType } from "./either.js";
 import { sequence, traverse } from "./helpers.js";
+import type { Result as ResultType } from "./result.js";
 
 export * from "./constructors.js";
-export type Either<E, T> = EitherType<E, T>;
+export type Result<T, E> = ResultType<T, E>;
 export * from "./model.js";
 
-export const Either = {
+export const Result = {
 	fromNullable,
 	fromOption,
 	tryCatch,

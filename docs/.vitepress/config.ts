@@ -7,7 +7,7 @@ const socialImageUrl = `${siteUrl}${base}og-image.png`;
 export default defineConfig({
 	base,
 	title: "OK-FP",
-	description: "Functional Programming Jetpack for TypeScript: Option, Either, Validation, Task and TaskEither.",
+	description: "Functional Programming Jetpack for TypeScript: Option, Result, Validation, Task and TaskResult.",
 	head: [["meta", { name: "google-site-verification", content: "-O6a7un1C5o07MfCJS56xE7NzA2QeRvlvj9_BRwrHgU" }]],
 	sitemap: {
 		hostname: `${siteUrl}${base}`,
@@ -43,10 +43,10 @@ export default defineConfig({
 				items: [
 					{ text: "Overview", link: "/overview" },
 					{ text: "Option", docFooterText: "Option&lt;T&gt;", link: "/option" },
-					{ text: "Either", docFooterText: "Either&lt;E, T&gt;", link: "/either" },
+					{ text: "Result", docFooterText: "Result&lt;T, E&gt;", link: "/result" },
 					{ text: "Validation", docFooterText: "Validation&lt;E, T&gt;", link: "/validation" },
 					{ text: "Task", docFooterText: "Task&lt;T&gt;", link: "/task" },
-					{ text: "TaskEither", docFooterText: "TaskEither&lt;E, T&gt;", link: "/task-either" },
+					{ text: "TaskResult", docFooterText: "TaskResult&lt;T, E&gt;", link: "/task-result" },
 				],
 			},
 			{

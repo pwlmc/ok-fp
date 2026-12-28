@@ -1,4 +1,4 @@
-import type { Valid, ValidationResult, ValidationValue } from "./model.js";
+import type { Valid, ValidationObject, ValidationValue } from "./model.js";
 
 export type Validation<E, T> = {
 	/**
@@ -44,7 +44,7 @@ export type Validation<E, T> = {
 
 	/**
 	 * Applies a function wrapped in a Validation to a value wrapped in a Validation.
-	 * Unlike Either, if both are Invalid, errors are accumulated (concatenated).
+	 * Unlike Result, if both are Invalid, errors are accumulated (concatenated).
 	 *
 	 * @param arg - Validation containing the argument to apply the function to
 	 * @returns Validation containing the result, or accumulated errors if any are Invalid
@@ -118,17 +118,17 @@ export type Validation<E, T> = {
 	tapInvalid: (sideEffect: (errors: readonly E[]) => void) => Validation<E, T>;
 
 	/**
-	 * Converts the Validation to a ValidationResult type.
+	 * Converts the Validation to a ValidationObject type.
 	 *
-	 * @returns A ValidationResult object representing the Validation's state
+	 * @returns A ValidationObject object representing the Validation's state
 	 *
 	 * @example
 	 * ```typescript
-	 * valid(42).toResult()           // { ok: true, value: 42 }
-	 * invalid("error").toResult()    // { ok: false, errors: ["error"] }
+	 * valid(42).toObject()           // { ok: true, value: 42 }
+	 * invalid("error").toObject()    // { ok: false, errors: ["error"] }
 	 * ```
 	 */
-	toResult: () => ValidationResult<E, T>;
+	toObject: () => ValidationObject<E, T>;
 };
 
 export function createValidation<E, T>(
@@ -204,8 +204,8 @@ export function createValidation<E, T>(
 			return validation;
 		},
 
-		toResult: () =>
-			validation.match<ValidationResult<E, T>>(
+		toObject: () =>
+			validation.match<ValidationObject<E, T>>(
 				(errors) => ({ ok: false, errors }),
 				(value) => ({ ok: true, value }),
 			),

@@ -6,7 +6,7 @@ describe("validation helpers", () => {
 	describe("sequence", () => {
 		it("should return valid with array of values when all are valid", () => {
 			const result = sequence([valid(1), valid(2), valid(3)]);
-			expect(result.toResult()).toEqual({ ok: true, value: [1, 2, 3] });
+			expect(result.toObject()).toEqual({ ok: true, value: [1, 2, 3] });
 		});
 
 		it("should accumulate all errors when some are invalid", () => {
@@ -15,12 +15,12 @@ describe("validation helpers", () => {
 				invalid<string, number>("e1"),
 				invalid<string, number>("e2"),
 			]);
-			expect(result.toResult()).toEqual({ ok: false, errors: ["e1", "e2"] });
+			expect(result.toObject()).toEqual({ ok: false, errors: ["e1", "e2"] });
 		});
 
 		it("should return valid with empty array for empty input", () => {
 			const result = sequence([]);
-			expect(result.toResult()).toEqual({ ok: true, value: [] });
+			expect(result.toObject()).toEqual({ ok: true, value: [] });
 		});
 	});
 
@@ -28,7 +28,7 @@ describe("validation helpers", () => {
 		it("should map and collect all valid values", () => {
 			const result = traverse([1, 2, 3], (value) => valid(value * 2));
 
-			expect(result.toResult()).toEqual({ ok: true, value: [2, 4, 6] });
+			expect(result.toObject()).toEqual({ ok: true, value: [2, 4, 6] });
 		});
 
 		it("should map every value and accumulate all errors in input order", () => {
@@ -38,7 +38,7 @@ describe("validation helpers", () => {
 					: invalid<string, number>(`invalid ${value}`),
 			);
 
-			expect(traverse([1, 2, 3], mapper).toResult()).toEqual({
+			expect(traverse([1, 2, 3], mapper).toObject()).toEqual({
 				ok: false,
 				errors: ["invalid 1", "invalid 3"],
 			});
@@ -46,7 +46,7 @@ describe("validation helpers", () => {
 		});
 
 		it("should return valid with an empty array for empty input", () => {
-			expect(traverse([], () => invalid("error")).toResult()).toEqual({
+			expect(traverse([], () => invalid("error")).toObject()).toEqual({
 				ok: true,
 				value: [],
 			});

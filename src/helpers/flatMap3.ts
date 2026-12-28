@@ -1,7 +1,7 @@
-import type { Either } from "../either/either.js";
 import type { Option } from "../option/option.js";
+import type { Result } from "../result/result.js";
 import type { Task } from "../task/task.js";
-import type { TaskEither } from "../taskEither/taskEither.js";
+import type { TaskResult } from "../taskResult/taskResult.js";
 import { map3 } from "./map3.js";
 
 type FlatMap3Mapper = (
@@ -32,14 +32,14 @@ export function flatMap3<A, B, C, D>(
 ): Option<D>;
 
 /**
- * Combines three Eithers with a mapper that returns an Either, then flattens the result.
+ * Combines three Results with a mapper that returns a Result, then flattens the result.
  */
-export function flatMap3<EA, A, EB, B, EC, C, ED, D>(
-	first: Either<EA, A>,
-	second: Either<EB, B>,
-	third: Either<EC, C>,
-	mapper: (first: A, second: B, third: C) => Either<ED, D>,
-): Either<EA | EB | EC | ED, D>;
+export function flatMap3<A, EA, B, EB, C, EC, D, ED>(
+	first: Result<A, EA>,
+	second: Result<B, EB>,
+	third: Result<C, EC>,
+	mapper: (first: A, second: B, third: C) => Result<D, ED>,
+): Result<D, EA | EB | EC | ED>;
 
 /**
  * Runs three Tasks concurrently, maps their values to a Task, then flattens the result.
@@ -52,14 +52,14 @@ export function flatMap3<A, B, C, D>(
 ): Task<D>;
 
 /**
- * Runs three TaskEithers concurrently, maps their Right values to a TaskEither, then flattens the result.
+ * Runs three TaskResults concurrently, maps their Ok values to a TaskResult, then flattens the result.
  */
-export function flatMap3<EA, A, EB, B, EC, C, ED, D>(
-	first: TaskEither<EA, A>,
-	second: TaskEither<EB, B>,
-	third: TaskEither<EC, C>,
-	mapper: (first: A, second: B, third: C) => TaskEither<ED, D>,
-): TaskEither<EA | EB | EC | ED, D>;
+export function flatMap3<A, EA, B, EB, C, EC, D, ED>(
+	first: TaskResult<A, EA>,
+	second: TaskResult<B, EB>,
+	third: TaskResult<C, EC>,
+	mapper: (first: A, second: B, third: C) => TaskResult<D, ED>,
+): TaskResult<D, EA | EB | EC | ED>;
 
 export function flatMap3(
 	first: unknown,

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { left, right } from "../either/constructors.js";
 import { none, some } from "../option/constructors.js";
+import { err, ok } from "../result/constructors.js";
 import { task } from "../task/constructors.js";
-import { taskLeft, taskRight } from "../taskEither/constructors.js";
+import { taskErr, taskOk } from "../taskResult/constructors.js";
 import { flatMap2 } from "./flatMap2.js";
 
 describe("flatMap2", () => {
@@ -16,13 +16,14 @@ describe("flatMap2", () => {
 		expect(mapper).not.toHaveBeenCalled();
 	});
 
-	it("should combine and flatten Eithers", () => {
-		expect(
-			flatMap2(right(2), right(3), (a, b) => right(a * b)).toResult(),
-		).toEqual({ ok: true, value: 6 });
+	it("should combine and flatten Results", () => {
+		expect(flatMap2(ok(2), ok(3), (a, b) => ok(a * b)).toObject()).toEqual({
+			ok: true,
+			value: 6,
+		});
 
-		const mapper = vi.fn(() => right(0));
-		expect(flatMap2(left("first"), right(3), mapper).toResult()).toEqual({
+		const mapper = vi.fn(() => ok(0));
+		expect(flatMap2(err("first"), ok(3), mapper).toObject()).toEqual({
 			ok: false,
 			error: "first",
 		});
@@ -35,19 +36,17 @@ describe("flatMap2", () => {
 		expect(await result.run()).toBe(6);
 	});
 
-	it("should combine and flatten TaskEithers", async () => {
-		const result = flatMap2(taskRight(2), taskRight(3), (a, b) =>
-			taskRight(a * b),
-		);
-		expect((await result.run()).toResult()).toEqual({ ok: true, value: 6 });
+	it("should combine and flatten TaskResults", async () => {
+		const result = flatMap2(taskOk(2), taskOk(3), (a, b) => taskOk(a * b));
+		expect((await result.run()).toObject()).toEqual({ ok: true, value: 6 });
 
-		const mapper = vi.fn(() => taskRight(0));
+		const mapper = vi.fn(() => taskOk(0));
 		const failed = flatMap2(
-			taskLeft<string, number>("first"),
-			taskRight(3),
+			taskErr<string, number>("first"),
+			taskOk(3),
 			mapper,
 		);
-		expect((await failed.run()).toResult()).toEqual({
+		expect((await failed.run()).toObject()).toEqual({
 			ok: false,
 			error: "first",
 		});

@@ -1,5 +1,5 @@
 ---
-description: Get started with OK-FP, the Functional Programming Jetpack for TypeScript, with Option, Either, Validation, Task, and TaskEither.
+description: Get started with OK-FP, the Functional Programming Jetpack for TypeScript, with Option, Result, Validation, Task, and TaskResult.
 ---
 
 <div class="hero">

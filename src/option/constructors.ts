@@ -1,4 +1,4 @@
-import type { Either } from "../either/either.js";
+import type { Result } from "../result/result.js";
 import { NONE } from "./model.js";
 import { createOption, type Option } from "./option.js";
 
@@ -50,28 +50,28 @@ export function fromNullable<T>(nullable: null | undefined | T): Option<T> {
 }
 
 /**
- * Creates an {@link Option} from an {@link Either} by extracting the Right value.
+ * Creates an {@link Option} from a {@link Result} by extracting the Ok value.
  *
- * If the Either is Right, returns Some containing the Right value.
- * If the Either is Left, returns None (discarding the Left value).
+ * If the Result is Ok, returns Some containing the Ok value.
+ * If the Result is Err, returns None (discarding the Err value).
  *
- * @typeParam L - The type of the Left value (error type) that will be discarded
- * @typeParam R - The type of the Right value that will be preserved in the Option
- * @param either - The Either to convert to an Option
- * @returns Some containing the Right value, or None if the Either was Left
+ * @typeParam E - The type of the Err value (error type) that will be discarded
+ * @typeParam T - The type of the Ok value that will be preserved in the Option
+ * @param result - The Result to convert to an Option
+ * @returns Some containing the Ok value, or None if the Result was Err
  *
  * @example
  * ```typescript
- * const success = right(42);
- * fromEither(success) // Some(42)
+ * const success = ok(42);
+ * fromResult(success) // Some(42)
  *
- * const failure = left("error message");
- * fromEither(failure) // None
+ * const failure = err("error message");
+ * fromResult(failure) // None
  * ```
  */
-export function fromEither<L, R>(either: Either<L, R>): Option<R> {
-	return either.match(
-		() => none<R>(),
-		(right) => some(right),
+export function fromResult<T, E>(result: Result<T, E>): Option<T> {
+	return result.match(
+		(value) => some(value),
+		() => none<T>(),
 	);
 }
