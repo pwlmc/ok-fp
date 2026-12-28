@@ -196,8 +196,8 @@ filter(predicate: (value: T) => boolean): Option<T>
 filter<U extends T>(predicate: (value: T) => value is U): Option<U>
 ```
 
-Keep the value only if the predicate holds. Returns None otherwise. When the predicate is a type guard, the contained
-type is narrowed.
+Keep the value only if the predicate holds. Returns None otherwise. When the predicate is a type guard, it narrows
+the contained type.
 
 ```ts
 import { none, some } from "ok-fp";

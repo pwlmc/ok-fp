@@ -7,15 +7,15 @@ description: Learn the difference between failures and defects, and how Result, 
 Programs go wrong in two fundamentally different ways. Telling them apart is the key to using the error channel of
 `Result`, `Validation`, and `TaskResult` correctly.
 
-- **Failures** are expected errors. They are part of the normal behavior of the program: a user typed an invalid
-  email, a resource was not found, a network request timed out. They have a dedicated place in the types, the error
-  channel, so the compiler tracks them and forces you to handle them.
-- **Defects** are unexpected errors. They are bugs: a typo that dereferences `undefined`, a violated invariant, a
-  `switch` that reached a case that "cannot happen". You cannot model them, because you did not expect them. In a
-  perfect program they do not exist.
+- **Failures** are expected errors. They are part of the normal behavior of the program. Examples: a user typed an
+  invalid email, a resource was not found, a network request timed out. They have a dedicated place in the types, the
+  error channel. The compiler tracks them and forces you to handle them.
+- **Defects** are unexpected errors. They are bugs. Examples: a typo that dereferences `undefined`, a violated
+  invariant, a `switch` that reached a case that "cannot happen". You cannot model them, because you did not expect
+  them. In a perfect program they do not exist.
 
-This distinction is not specific to OK-FP. It is well established in functional programming and in other languages
-and libraries:
+This distinction is not specific to OK-FP. Functional programming, other languages, and other libraries
+use it widely:
 
 - Effect calls them [expected and unexpected errors](https://effect.website/docs/error-management/two-error-types).
   Expected errors, also called failures, typed errors or recoverable errors, "are tracked at the type level". Unexpected
@@ -23,7 +23,7 @@ and libraries:
 - Rust separates `Result` (recoverable) from `panic!` (unrecoverable). Java separates checked exceptions from
   unchecked ones.
 - neverthrow recommends [wrapping third party code to localize exceptions](https://github.com/supermacro/neverthrow/wiki/Error-Handling-Best-Practices)
-  so that exceptions are converted into typed errors at the edge of your code.
+  so that you convert exceptions into typed errors at the edge of your code.
 
 ## How it maps to OK-FP
 
@@ -37,9 +37,9 @@ The error channel is for failures only.
 | `Task<T>`          | none, a `Task` has no failures  | reject `run()` |
 | `TaskResult<T, E>` | `Err<E>`                       | reject `run()` |
 
-A failure is a **value**. It flows through the pipeline as `Err` (or `Invalid`) and is handled with `match`,
-`orElse`, `mapErr`, and friends. A defect is an **exception**. It is not caught by the library, so it propagates up
-the call stack (or rejects the promise returned by `run()`) until something outside your pipeline handles it.
+A failure is a **value**. It flows through the pipeline as `Err` (or `Invalid`). You handle it with `match`,
+`orElse`, `mapErr`, and friends. A defect is an **exception**. The library does not catch it. It propagates up
+the call stack (or rejects the promise that `run()` returns) until something outside your pipeline handles it.
 
 ```ts
 import { err, ok } from "ok-fp";

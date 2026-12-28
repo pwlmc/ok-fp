@@ -1,6 +1,6 @@
 ---
 description: >-
-  Learn what effect data types are, why they are called that, and how Option, Result, Validation,
+  Learn what effect data types are, why they have that name, and how Option, Result, Validation,
   Task, and TaskResult in OK-FP use them.
 ---
 
@@ -9,8 +9,8 @@ description: >-
 ## What are Effect Data Types?
 
 A plain value like `number` or `string` says nothing about what it took to get it. Real programs do more than produce
-values: the value may be **absent**, the computation may **fail**, or the result may arrive **later**. These extra
-concerns are called *effects*.
+values: the value may be **absent**, the computation may **fail**, or the result may arrive **later**. We call these extra
+concerns *effects*.
 
 An **Effect Data Type** describes both the data and the effect. Instead of returning a bare `T` and leaving the effect
 implicit, an Effect Data Type makes it explicit and type-safe.
