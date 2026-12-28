@@ -52,7 +52,7 @@ describe("option", () => {
 			expect(newValue.toNullable()).toEqual(4);
 		});
 
-		it("should not change the value if it is left", () => {
+		it("should not change the value if it is error", () => {
 			const value = none<number>();
 			const newValue = value.map(mapper);
 			expect(newValue.toNullable()).toBe(null);
@@ -126,13 +126,13 @@ describe("option", () => {
 	describe("flatMap", () => {
 		const mapper = (r: number) => some(r + 2);
 
-		it("should map and flatten the right value", () => {
+		it("should map and flatten the ok value", () => {
 			const value = some(2);
 			const newValue = value.flatMap(mapper);
 			expect(newValue.toNullable()).toBe(4);
 		});
 
-		it("should not change the left value", () => {
+		it("should not change the error value", () => {
 			const value = none<number>();
 			const newValue = value.flatMap(mapper);
 			expect(newValue).toBe(value);

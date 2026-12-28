@@ -104,13 +104,13 @@ describe("task", () => {
 	});
 
 	describe("monad laws", () => {
-		it("should obey the left identity law: task(a).flatMap(f) resolves same as f(a)", async () => {
+		it("should obey the error identity law: task(a).flatMap(f) resolves same as f(a)", async () => {
 			const f = (x: number): Task<number> => task(x * 2);
 			const a = 42;
 			expect(await task(a).flatMap(f).run()).toBe(await f(a).run());
 		});
 
-		it("should obey the right identity law: t.flatMap(task) resolves same as t", async () => {
+		it("should obey the value identity law: t.flatMap(task) resolves same as t", async () => {
 			const t = task(7);
 			expect(await t.flatMap(task).run()).toBe(await t.run());
 		});

@@ -153,19 +153,19 @@ Option.fromNullable(undefined); // none
 
 ---
 
-#### Option.fromEither
+#### Option.fromResult
 
 ```ts
-Option.fromEither<L, R>(either: Either<L, R>): Option<R>
+Option.fromResult<T, E>(result: Result<T, E>): Option<T>
 ```
 
-Convert an Either to an Option. Right becomes some, Left becomes None.
+Convert an Result to an Option. Ok becomes some, Err becomes None.
 
 ```ts
-import { Option, left, right } from "ok-fp";
+import { Option, err, ok } from "ok-fp";
 
-Option.fromEither(right(42)); // some(42)
-Option.fromEither(left("error")); // none
+Option.fromResult(ok(42)); // some(42)
+Option.fromResult(err("error")); // none
 ```
 
 ---

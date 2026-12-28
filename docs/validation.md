@@ -9,28 +9,28 @@ description: Learn how to use Validation in TypeScript to accumulate independent
 - **`Valid<E, T>`** - success, carries a value of type `T`
 - **`Invalid<E, T>`** - failure, carries one or more errors of type `E`
 
-## Either vs Validation: When to Use Which
+## Result vs Validation: When to Use Which
 
-Both `Either` and `Validation` model computations that can fail, but they behave very differently when you combine multiple failing computations. Choosing the right one matters.
+Both `Result` and `Validation` model computations that can fail, but they behave very differently when you combine multiple failing computations. Choosing the right one matters.
 
-### Use `Either` when
+### Use `Result` when
 
 - **Steps are dependent** - each step relies on the result of the previous one. If step 1 fails, step 2 cannot proceed.
 - **You want to stop at the first error** - a pipeline where the first failure is the only one that matters.
 - **You are sequencing operations** - chaining `flatMap` through a series of transformations.
 
 ```ts
-import { right, left } from "ok-fp";
+import { ok, err } from "ok-fp";
 
 const parseAge = (input: string) => {
   const n = Number(input);
-  return Number.isInteger(n) ? right(n) : left("Must be a whole number");
+  return Number.isInteger(n) ? ok(n) : err("Must be a whole number");
 };
 
 const validateAge = (n: number) =>
-  n >= 0 && n <= 150 ? right(n) : left("Must be between 0 and 150");
+  n >= 0 && n <= 150 ? ok(n) : err("Must be between 0 and 150");
 
-// Each step depends on the previous - Either is the right choice
+// Each step depends on the previous - Result is the right choice
 parseAge("abc")
   .flatMap(validateAge)
   .match(
@@ -64,25 +64,25 @@ map2(validateName(""), validateAge(-1), (name, age) => ({ name, age })).match(
 
 | Scenario                              | Use          |
 | ------------------------------------- | ------------ |
-| Steps depend on each other            | `Either`     |
-| Stop at the first failure             | `Either`     |
+| Steps depend on each other            | `Result`     |
+| Stop at the first failure             | `Result`     |
 | Validate independent fields           | `Validation` |
 | Collect all errors in one pass        | `Validation` |
-| Parsing a pipeline of transformations | `Either`     |
+| Parsing a pipeline of transformations | `Result`     |
 | Form or config validation             | `Validation` |
 
 ### The key difference in action
 
 ```ts
-import { invalid, left, map2 } from "ok-fp";
+import { invalid, err, map2 } from "ok-fp";
 
-// Either: stops at the first error
+// Result: stops at the first error
 map2(
-  left("Name is required"),
-  left("Age must be positive"),
+  err("Name is required"),
+  err("Age must be positive"),
   (name, age) => ({ name, age }),
 );
-// Left("Name is required")  ← second error is never seen
+// Err("Name is required")  ← second error is never seen
 
 // Validation: collects all errors
 map2(
@@ -106,13 +106,13 @@ const success = valid(42); // valid(42)
 const failure = invalid("Something went wrong"); // invalid(["Something went wrong"])
 ```
 
-#### Create from Either
+#### Create from Result
 
 ```ts
-import { Validation, left, right } from "ok-fp";
+import { Validation, err, ok } from "ok-fp";
 
-const fromRight = Validation.fromEither(right(42)); // valid(42)
-const fromLeft = Validation.fromEither(left("error")); // invalid(["error"])
+const fromOk = Validation.fromResult(ok(42)); // valid(42)
+const fromErr = Validation.fromResult(err("error")); // invalid(["error"])
 ```
 
 #### Create from Option
@@ -210,19 +210,19 @@ invalid(404); // invalid([404])
 
 ---
 
-#### Validation.fromEither
+#### Validation.fromResult
 
 ```ts
-Validation.fromEither<E, T>(either: Either<E, T>): Validation<E, T>
+Validation.fromResult<E, T>(result: Result<T, E>): Validation<E, T>
 ```
 
-Convert an Either to a Validation. `Right` becomes `Valid`, `Left` becomes `Invalid` with a single error.
+Convert an Result to a Validation. `Ok` becomes `Valid`, `Err` becomes `Invalid` with a single error.
 
 ```ts
-import { Validation, left, right } from "ok-fp";
+import { Validation, err, ok } from "ok-fp";
 
-Validation.fromEither(right(42)); // valid(42)
-Validation.fromEither(left("error")); // invalid(["error"])
+Validation.fromResult(ok(42)); // valid(42)
+Validation.fromResult(err("error")); // invalid(["error"])
 ```
 
 ---
@@ -230,7 +230,7 @@ Validation.fromEither(left("error")); // invalid(["error"])
 #### Validation.fromOption
 
 ```ts
-Validation.fromOption<E, T>(opt: Option<T>, onNone: () => E): Validation<E, T>
+Validation.fromOption<T, E>(opt: Option<T>, onNone: () => E): Validation<E, T>
 ```
 
 Convert an Option to a Validation. `Some` becomes `Valid`, `None` becomes `Invalid` with the provided error.
@@ -311,7 +311,7 @@ valid<string | undefined>(undefined).filterOrElse(
 ap<EE, A, U>(this: Validation<E, (a: A) => U>, arg: Validation<EE, A>): Validation<E | EE, U>
 ```
 
-Apply a function wrapped in a Validation to a value wrapped in a Validation. Unlike `Either.ap`, if both are Invalid **errors are accumulated**.
+Apply a function wrapped in a Validation to a value wrapped in a Validation. Unlike `Result.ap`, if both are Invalid **errors are accumulated**.
 
 ```ts
 import { invalid, valid } from "ok-fp";
@@ -419,19 +419,19 @@ invalid("error").getOrElse(() => 0); // 0
 
 ---
 
-#### toResult
+#### toObject
 
 ```ts
-toResult(): ValidationResult<E, T>
+toObject(): ValidationObject<E, T>
 ```
 
-Convert Validation to a plain `ValidationResult` object: `{ ok: true, value: T }` or `{ ok: false, errors: readonly E[] }`.
+Convert Validation to a plain object: `{ ok: true, value: T }` or `{ ok: false, errors: readonly E[] }`.
 
 ```ts
 import { invalid, valid } from "ok-fp";
 
-valid(42).toResult(); // { ok: true, value: 42 }
-invalid("error").toResult(); // { ok: false, errors: ["error"] }
+valid(42).toObject(); // { ok: true, value: 42 }
+invalid("error").toObject(); // { ok: false, errors: ["error"] }
 ```
 
 ---
@@ -444,7 +444,7 @@ accumulation of errors from independent inputs.
 #### map2
 
 ```ts
-map2<EA, A, EB, B, C>(valA: Validation<EA, A>, valB: Validation<EB, B>, mapper: (a: A, b: B) => C): Validation<EA | EB, C>
+map2<A, EA, B, EB, C>(valA: Validation<EA, A>, valB: Validation<EB, B>, mapper: (a: A, b: B) => C): Validation<EA | EB, C>
 ```
 
 Combine two Validations with a function. Accumulates all errors from both if either is Invalid.
@@ -461,7 +461,7 @@ map2(invalid("e1"), invalid("e2"), (f, l) => `${f} ${l}`); // invalid(["e1", "e2
 #### map3
 
 ```ts
-map3<EA, A, EB, B, EC, C, D>(valA: Validation<EA, A>, valB: Validation<EB, B>, valC: Validation<EC, C>, mapper: (a: A, b: B, c: C) => D): Validation<EA | EB | EC, D>
+map3<A, EA, B, EB, C, EC, D>(valA: Validation<EA, A>, valB: Validation<EB, B>, valC: Validation<EC, C>, mapper: (a: A, b: B, c: C) => D): Validation<EA | EB | EC, D>
 ```
 
 Combine three Validations with a function. Accumulates all errors from all three if any are Invalid.
@@ -489,7 +489,7 @@ map3(
 #### Validation.sequence
 
 ```ts
-Validation.sequence<E, T>(
+Validation.sequence<T, E>(
   validations: readonly Validation<E, T>[],
 ): Validation<E, T[]>
 ```
@@ -517,7 +517,7 @@ Validation.sequence([
 #### Validation.traverse
 
 ```ts
-Validation.traverse<E, A, B>(
+Validation.traverse<A, B, E>(
   values: readonly A[],
   mapper: (value: A) => Validation<E, B>,
 ): Validation<E, B[]>

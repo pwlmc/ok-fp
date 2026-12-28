@@ -1,4 +1,4 @@
-import { fromEither, fromNullable } from "./constructors.js";
+import { fromNullable, fromResult } from "./constructors.js";
 import { sequence, traverse } from "./helpers.js";
 import type { Option as OptionType } from "./option.js";
 
@@ -7,7 +7,7 @@ export * from "./model.js";
 
 export const Option = {
 	fromNullable,
-	fromEither,
+	fromResult,
 	sequence,
 	traverse,
 };

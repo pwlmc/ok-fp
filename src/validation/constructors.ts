@@ -1,5 +1,5 @@
-import type { Either } from "../either/either.js";
 import type { Option } from "../option/option.js";
+import type { Result } from "../result/result.js";
 import { createValidation, type Validation } from "./validation.js";
 
 /**
@@ -33,22 +33,22 @@ export function invalid<E, T = never>(error: E): Validation<E, T> {
 }
 
 /**
- * Creates a Validation from an Either.
- * Right values become Valid, Left values become Invalid (with a single error).
+ * Creates a Validation from a Result.
+ * Ok values become Valid, Err values become Invalid (with a single error).
  *
- * @param either - The Either to convert
- * @returns Validation equivalent of the Either
+ * @param result - The Result to convert
+ * @returns Validation equivalent of the Result
  *
  * @example
  * ```typescript
- * fromEither(right(42))       // Valid(42)
- * fromEither(left("error"))   // Invalid(["error"])
+ * fromResult(ok(42))       // Valid(42)
+ * fromResult(err("error")) // Invalid(["error"])
  * ```
  */
-export function fromEither<E, T>(either: Either<E, T>): Validation<E, T> {
-	return either.match(
-		(error) => invalid<E, T>(error),
+export function fromResult<E, T>(result: Result<T, E>): Validation<E, T> {
+	return result.match(
 		(value) => valid<T, E>(value),
+		(error) => invalid<E, T>(error),
 	);
 }
 

@@ -7,15 +7,15 @@ description: Learn how to use Task in TypeScript for lazy, composable asynchrono
 `Task<T>` represents a **lazy asynchronous computation with no expected error channel**. When it completes, it produces
 a value of type `T`. Only unexpected errors (defects) can make it reject, see [Two Types of Errors](/two-types-of-errors).
 
-Where `Option` models a value that may be absent and `Either` models a computation that may fail, `Task` models a
+Where `Option` models a value that may be absent and `Result` models a computation that may fail, `Task` models a
 value that is not available yet. For computations that can fail, or to wrap a Promise-returning function, use
-[`TaskEither<E, T>`](/task-either).
+[`TaskResult<T, E>`](/task-result).
 
 ## Why Task?
 
 - **Lazy** - a Task is a description of a computation, like a recipe. Building it costs nothing, and nothing happens
   until you call `.run()`.
-- **Composable** - chain, combine, and transform Tasks before executing, just like `Option` and `Either`.
+- **Composable** - chain, combine, and transform Tasks before executing, just like `Option` and `Result`.
 - **No failure channel** - the type says there are no expected failures to handle.
 - **Reusable** - running the same Task twice repeats the computation.
 
@@ -97,12 +97,12 @@ Task.fromCallback<T>(register: (resolve: (value: T) => void) => void): Task<T>
 
 Create a Task from a callback-style function. The function is not called until `.run()` is invoked, and is called
 again on every `.run()`. A Task has no expected error channel, so there is no reject path. To wrap a Promise that may reject, use
-`TaskEither.fromPromise`.
+`TaskResult.fromPromise`.
 
 ::: warning
 `register` must not be `async`. TypeScript accepts an `async` function here, but its returned Promise is ignored: if it
 rejects, `.run()` stays pending and the rejection is unhandled. A synchronous throw in `register` makes `.run()`
-reject. For fallible async work, use `TaskEither.fromPromise`.
+reject. For fallible async work, use `TaskResult.fromPromise`.
 :::
 
 ```ts

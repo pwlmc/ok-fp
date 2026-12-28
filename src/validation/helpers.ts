@@ -43,7 +43,7 @@ export function traverse<E, A, B>(
 	const out: B[] = [];
 
 	for (const value of values) {
-		const result = mapper(value).toResult();
+		const result = mapper(value).toObject();
 		if (result.ok) {
 			out.push(result.value);
 		} else {

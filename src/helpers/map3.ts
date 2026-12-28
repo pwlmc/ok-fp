@@ -1,7 +1,7 @@
-import type { Either } from "../either/either.js";
 import type { Option } from "../option/option.js";
+import type { Result } from "../result/result.js";
 import type { Task } from "../task/task.js";
-import type { TaskEither } from "../taskEither/taskEither.js";
+import type { TaskResult } from "../taskResult/taskResult.js";
 import type { Validation } from "../validation/validation.js";
 
 type Map3Applicative = {
@@ -40,27 +40,27 @@ export function map3<A, B, C, D>(
 ): Option<D>;
 
 /**
- * Combines three Eithers using a mapping function.
- * Returns the mapped result if all Eithers are Right, otherwise the first Left.
+ * Combines three Results using a mapping function.
+ * Returns the mapped result if all Results are Ok, otherwise the first Err.
  *
- * @param first - First Either to combine
- * @param second - Second Either to combine
- * @param third - Third Either to combine
- * @param mapper - Function to combine all three Right values
- * @returns Either containing the combined result, or the first Left
+ * @param first - First Result to combine
+ * @param second - Second Result to combine
+ * @param third - Third Result to combine
+ * @param mapper - Function to combine all three Ok values
+ * @returns Result containing the combined result, or the first Err
  *
  * @example
  * ```typescript
- * map3(right(1), right(2), right(3), (a, b, c) => a + b + c)
- * // Right(6)
+ * map3(ok(1), ok(2), ok(3), (a, b, c) => a + b + c)
+ * // Ok(6)
  * ```
  */
-export function map3<EA, A, EB, B, EC, C, D>(
-	first: Either<EA, A>,
-	second: Either<EB, B>,
-	third: Either<EC, C>,
+export function map3<A, EA, B, EB, C, EC, D>(
+	first: Result<A, EA>,
+	second: Result<B, EB>,
+	third: Result<C, EC>,
 	mapper: (first: A, second: B, third: C) => D,
-): Either<EA | EB | EC, D>;
+): Result<D, EA | EB | EC>;
 
 /**
  * Combines three Validations using a mapping function.
@@ -103,21 +103,21 @@ export function map3<A, B, C, D>(
 ): Task<D>;
 
 /**
- * Combines three TaskEithers using a mapping function.
- * Returns the mapped result if all resolve to Right, otherwise the first Left.
+ * Combines three TaskResults using a mapping function.
+ * Returns the mapped result if all resolve to Ok, otherwise the first Err.
  *
- * @param first - First TaskEither to combine
- * @param second - Second TaskEither to combine
- * @param third - Third TaskEither to combine
- * @param mapper - Function to combine all three Right values
- * @returns TaskEither containing the combined result, or the first Left
+ * @param first - First TaskResult to combine
+ * @param second - Second TaskResult to combine
+ * @param third - Third TaskResult to combine
+ * @param mapper - Function to combine all three Ok values
+ * @returns TaskResult containing the combined result, or the first Err
  */
-export function map3<EA, A, EB, B, EC, C, D>(
-	first: TaskEither<EA, A>,
-	second: TaskEither<EB, B>,
-	third: TaskEither<EC, C>,
+export function map3<A, EA, B, EB, C, EC, D>(
+	first: TaskResult<A, EA>,
+	second: TaskResult<B, EB>,
+	third: TaskResult<C, EC>,
 	mapper: (first: A, second: B, third: C) => D,
-): TaskEither<EA | EB | EC, D>;
+): TaskResult<D, EA | EB | EC>;
 
 export function map3(
 	first: unknown,

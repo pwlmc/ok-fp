@@ -8,6 +8,6 @@ export type Invalid<E> = {
 
 export type ValidationValue<E, T> = Valid<T> | Invalid<E>;
 
-export type ValidationResult<E, T> =
+export type ValidationObject<E, T> =
 	| { readonly ok: true; readonly value: T }
 	| { readonly ok: false; readonly errors: readonly E[] };

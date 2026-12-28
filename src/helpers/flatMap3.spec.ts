@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { left, right } from "../either/constructors.js";
 import { none, some } from "../option/constructors.js";
+import { err, ok } from "../result/constructors.js";
 import { task } from "../task/constructors.js";
-import { taskLeft, taskRight } from "../taskEither/constructors.js";
+import { taskErr, taskOk } from "../taskResult/constructors.js";
 import { flatMap3 } from "./flatMap3.js";
 
 describe("flatMap3", () => {
@@ -20,17 +20,16 @@ describe("flatMap3", () => {
 		expect(mapper).not.toHaveBeenCalled();
 	});
 
-	it("should combine and flatten Eithers", () => {
+	it("should combine and flatten Results", () => {
 		expect(
-			flatMap3(right(2), right(3), right(4), (a, b, c) =>
-				right(a * b * c),
-			).toResult(),
+			flatMap3(ok(2), ok(3), ok(4), (a, b, c) => ok(a * b * c)).toObject(),
 		).toEqual({ ok: true, value: 24 });
 
-		const mapper = vi.fn(() => right(0));
-		expect(
-			flatMap3(right(2), left("second"), right(4), mapper).toResult(),
-		).toEqual({ ok: false, error: "second" });
+		const mapper = vi.fn(() => ok(0));
+		expect(flatMap3(ok(2), err("second"), ok(4), mapper).toObject()).toEqual({
+			ok: false,
+			error: "second",
+		});
 		expect(mapper).not.toHaveBeenCalled();
 	});
 
@@ -42,23 +41,20 @@ describe("flatMap3", () => {
 		expect(await result.run()).toBe(24);
 	});
 
-	it("should combine and flatten TaskEithers", async () => {
-		const result = flatMap3(
-			taskRight(2),
-			taskRight(3),
-			taskRight(4),
-			(a, b, c) => taskRight(a * b * c),
+	it("should combine and flatten TaskResults", async () => {
+		const result = flatMap3(taskOk(2), taskOk(3), taskOk(4), (a, b, c) =>
+			taskOk(a * b * c),
 		);
-		expect((await result.run()).toResult()).toEqual({ ok: true, value: 24 });
+		expect((await result.run()).toObject()).toEqual({ ok: true, value: 24 });
 
-		const mapper = vi.fn(() => taskRight(0));
+		const mapper = vi.fn(() => taskOk(0));
 		const failed = flatMap3(
-			taskRight(2),
-			taskLeft<string, number>("second"),
-			taskRight(4),
+			taskOk(2),
+			taskErr<string, number>("second"),
+			taskOk(4),
 			mapper,
 		);
-		expect((await failed.run()).toResult()).toEqual({
+		expect((await failed.run()).toObject()).toEqual({
 			ok: false,
 			error: "second",
 		});

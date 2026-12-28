@@ -1,7 +1,7 @@
-import type { Either } from "../either/either.js";
 import type { Option } from "../option/option.js";
+import type { Result } from "../result/result.js";
 import type { Task } from "../task/task.js";
-import type { TaskEither } from "../taskEither/taskEither.js";
+import type { TaskResult } from "../taskResult/taskResult.js";
 import type { Validation } from "../validation/validation.js";
 
 type Map2Applicative = {
@@ -34,25 +34,25 @@ export function map2<A, B, C>(
 ): Option<C>;
 
 /**
- * Combines two Eithers using a mapping function.
- * Returns the mapped result if both Eithers are Right, otherwise the first Left.
+ * Combines two Results using a mapping function.
+ * Returns the mapped result if both Results are Ok, otherwise the first Err.
  *
- * @param first - First Either to combine
- * @param second - Second Either to combine
- * @param mapper - Function to combine both Right values
- * @returns Either containing the combined result, or the first Left
+ * @param first - First Result to combine
+ * @param second - Second Result to combine
+ * @param mapper - Function to combine both Ok values
+ * @returns Result containing the combined result, or the first Err
  *
  * @example
  * ```typescript
- * map2(right("John"), right("Doe"), (first, last) => `${first} ${last}`)
- * // Right("John Doe")
+ * map2(ok("John"), ok("Doe"), (first, last) => `${first} ${last}`)
+ * // Ok("John Doe")
  * ```
  */
-export function map2<EA, A, EB, B, C>(
-	first: Either<EA, A>,
-	second: Either<EB, B>,
+export function map2<A, EA, B, EB, C>(
+	first: Result<A, EA>,
+	second: Result<B, EB>,
 	mapper: (first: A, second: B) => C,
-): Either<EA | EB, C>;
+): Result<C, EA | EB>;
 
 /**
  * Combines two Validations using a mapping function.
@@ -91,19 +91,19 @@ export function map2<A, B, C>(
 ): Task<C>;
 
 /**
- * Combines two TaskEithers using a mapping function.
- * Returns the mapped result if both resolve to Right, otherwise the first Left.
+ * Combines two TaskResults using a mapping function.
+ * Returns the mapped result if both resolve to Ok, otherwise the first Err.
  *
- * @param first - First TaskEither to combine
- * @param second - Second TaskEither to combine
- * @param mapper - Function to combine both Right values
- * @returns TaskEither containing the combined result, or the first Left
+ * @param first - First TaskResult to combine
+ * @param second - Second TaskResult to combine
+ * @param mapper - Function to combine both Ok values
+ * @returns TaskResult containing the combined result, or the first Err
  */
-export function map2<EA, A, EB, B, C>(
-	first: TaskEither<EA, A>,
-	second: TaskEither<EB, B>,
+export function map2<A, EA, B, EB, C>(
+	first: TaskResult<A, EA>,
+	second: TaskResult<B, EB>,
 	mapper: (first: A, second: B) => C,
-): TaskEither<EA | EB, C>;
+): TaskResult<C, EA | EB>;
 
 export function map2(
 	first: unknown,
