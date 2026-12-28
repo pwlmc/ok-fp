@@ -42,6 +42,7 @@ export default defineConfig({
 				collapsed: false,
 				items: [
 					{ text: "Overview", link: "/overview" },
+					{ text: "Benefits", link: "/benefits" },
 					{ text: "Option", docFooterText: "Option&lt;T&gt;", link: "/option" },
 					{ text: "Result", docFooterText: "Result&lt;T, E&gt;", link: "/result" },
 					{ text: "Validation", docFooterText: "Validation&lt;T, E&gt;", link: "/validation" },

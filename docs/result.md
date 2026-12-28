@@ -11,7 +11,7 @@ description: Learn how to use Result in TypeScript for type-safe error handling 
 
 ## Why Result?
 
-Throwing exceptions is the most common way to handle errors in JavaScript, but it has serious downsides: exceptions are invisible in type signatures, easy to forget to catch, and break the normal control flow.
+Throwing exceptions is the most common way to handle errors in JavaScript, but it has serious downsides. Exceptions are invisible in type signatures. They are easy to forget to catch. They break the normal control flow.
 
 `Result` makes errors **explicit and typed**. The caller always knows that a function can fail - and _how_ it can fail - because the error type is right there in the signature.
 
@@ -155,7 +155,7 @@ Result.tryCatch<T>(fn: () => T): Result<T, unknown>
 Result.tryCatch<T, E>(fn: () => T, onThrow: (err: unknown) => E): Result<T, E>
 ```
 
-Safely execute a function that might throw. When `onThrow` is omitted, the thrown value is preserved as `unknown`.
+Safely execute a function that might throw. If you omit `onThrow`, the thrown value stays `unknown`.
 Provide `onThrow` to map it to a specific error type.
 
 ```ts
@@ -198,7 +198,7 @@ Result.fromOption(none(), () => "empty"); // err("empty")
 map<U>(f: (value: T) => U): Result<U, E>
 ```
 
-Transform the Ok value. Err is passed through unchanged.
+Transform the Ok value. Err passes through unchanged.
 
 ```ts
 import { err, ok } from "ok-fp";
@@ -234,7 +234,7 @@ filterOrElse<U extends T, F>(predicate: (value: T) => value is U, onErr: (value:
 ```
 
 Keep the Ok value only if the predicate holds. Returns Err with the provided error otherwise. `onErr` receives the
-rejected value. When the predicate is a type guard, the Ok type is narrowed.
+rejected value. When the predicate is a type guard, it narrows the Ok type.
 
 ```ts
 import { err, ok } from "ok-fp";

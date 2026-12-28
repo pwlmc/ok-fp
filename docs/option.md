@@ -11,9 +11,9 @@ description: Learn how to use Option in TypeScript to represent present or absen
 
 ## Why Option?
 
-Nullable values (`null`, `undefined`) are a common source of runtime errors. They're easy to forget, hard to track, and their meaning is often ambiguous - does `null` mean "not found", "not loaded yet", or "explicitly empty"?
+Nullable values (`null`, `undefined`) are a common source of runtime errors. They are easy to forget and hard to track. Their meaning is often ambiguous. Does `null` mean "not found", "not loaded yet", or "explicitly empty"?
 
-`Option` makes absence **explicit and type-safe**. You can't accidentally use a missing value - the compiler forces you to handle both cases.
+`Option` makes absence **explicit and type-safe**. You cannot use a missing value by accident. The compiler forces you to handle both cases.
 
 ```ts
 import { type Option, some, none } from "ok-fp";
@@ -196,8 +196,8 @@ filter(predicate: (value: T) => boolean): Option<T>
 filter<U extends T>(predicate: (value: T) => value is U): Option<U>
 ```
 
-Keep the value only if the predicate holds. Returns None otherwise. When the predicate is a type guard, the contained
-type is narrowed.
+Keep the value only if the predicate holds. Returns None otherwise. When the predicate is a type guard, it narrows
+the contained type.
 
 ```ts
 import { none, some } from "ok-fp";

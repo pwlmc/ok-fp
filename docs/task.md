@@ -15,7 +15,7 @@ value that is not available yet. For computations that can fail, or to wrap a Pr
 
 - **Lazy** - a Task is a description of a computation, like a recipe. Building it costs nothing, and nothing happens
   until you call `.run()`.
-- **Composable** - chain, combine, and transform Tasks before executing, just like `Option` and `Result`.
+- **Composable** - chain, combine, and transform Tasks before executing, like `Option` and `Result`.
 - **No failure channel** - the type says there are no expected failures to handle.
 - **Reusable** - running the same Task twice repeats the computation.
 
@@ -95,13 +95,13 @@ task("hello"); // Task<string>
 Task.fromCallback<T>(register: (resolve: (value: T) => void) => void): Task<T>
 ```
 
-Create a Task from a callback-style function. The function is not called until `.run()` is invoked, and is called
-again on every `.run()`. A Task has no expected error channel, so there is no reject path. To wrap a Promise that may reject, use
+Create a Task from a callback-style function. The function does not run until you call `.run()`. It runs
+again on every `.run()`. A Task has no expected error channel, so it has no reject path. To wrap a Promise that may reject, use
 `TaskResult.fromPromise`.
 
 ::: warning
-`register` must not be `async`. TypeScript accepts an `async` function here, but its returned Promise is ignored: if it
-rejects, `.run()` stays pending and the rejection is unhandled. A synchronous throw in `register` makes `.run()`
+`register` must not be `async`. TypeScript accepts an `async` function here, but the Task ignores its returned Promise. If it
+rejects, `.run()` stays pending and nothing handles the rejection. A synchronous throw in `register` makes `.run()`
 reject. For fallible async work, use `TaskResult.fromPromise`.
 :::
 
@@ -176,7 +176,7 @@ await task(task(42)).flatten().run(); // 42
 zip<A>(taskA: Task<A>): Task<readonly [T, A]>
 ```
 
-Combine two Tasks into a tuple. Both Tasks are run concurrently.
+Combine two Tasks into a tuple. It runs both Tasks concurrently.
 
 ```ts
 import { task } from "ok-fp";
@@ -192,7 +192,7 @@ await task("Alice").zip(task(30)).run(); // ["Alice", 30]
 ap<A, U>(this: Task<(arg: A) => U>, arg: Task<A>): Task<U>
 ```
 
-Apply a function wrapped in a Task to a value wrapped in a Task. Both Tasks are run concurrently.
+Apply a function wrapped in a Task to a value wrapped in a Task. It runs both Tasks concurrently.
 
 ```ts
 import { task } from "ok-fp";
@@ -229,7 +229,7 @@ await task(42)
 run(): Promise<T>
 ```
 
-Execute the Task and return the resulting Promise. Nothing runs until this is called.
+Execute the Task and return the resulting Promise. Nothing runs until you call this.
 
 ```ts
 import { task } from "ok-fp";
@@ -331,7 +331,7 @@ Task.all<T>(tasks: Task<T>[]): Task<T[]>
 
 Run all Tasks concurrently and collect their results into an array.
 ::: tip Prefer the free function
-`allTasks(tasks)` is equivalent to `Task.all(tasks)` and is recommended for most call sites.
+`allTasks(tasks)` is equivalent to `Task.all(tasks)`. Use it at most call sites.
 :::
 
 ```ts
