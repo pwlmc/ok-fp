@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Next]
 
+TBA
+
+## [0.10.0](https://github.com/pwlmc/okfp/compare/v0.9.0...v0.10.0) - 2026-12-28
+
+### Added
+
+- A "Benefits" docs page. It holds the benefits of Effect Data Types and the talk about the core concepts. Before, they
+  were part of the Overview page.
+
 ### Changed
 
 - **Breaking:** `Either<E, T>` is now `Result<T, E>`. `TaskEither<E, T>` is now `TaskResult<T, E>`. The success type
@@ -24,6 +33,7 @@ All notable changes to this project will be documented in this file.
 - **Breaking:** `Err`, `Ok`, and `ResultValue` replace the `Left`, `Right`, and `EitherValue` types.
 - `Result.tap`, `Validation.tap`, and `Validation.tapInvalid` accept a side effect that returns any value. The other
   effects already did this.
+- The docs and the README use Simplified Technical English (ASD-STE100). The "Two Types of Errors" page is shorter.
 
 ## [0.9.0](https://github.com/pwlmc/okfp/compare/v0.8.0...v0.9.0) - 2026-12-03
 
