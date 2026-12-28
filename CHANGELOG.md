@@ -6,6 +6,10 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **Breaking:** `Option.match` takes the some handler first, then the none handler, as `Result`, `TaskResult`, and
+  `Validation` do.
+- `Result.tap`, `Validation.tap`, and `Validation.tapInvalid` accept a side effect that returns any value, as the
+  other effects do.
 - **Breaking:** The type parameters of `Validation` change from `<E, T>` to `<T, E>`, so the success type comes
   first, as in `Result` and `TaskResult`. `ValidationValue`, `ValidationObject`, and the type parameters of `valid`,
   `invalid`, `fromResult`, `fromOption`, `sequence`, `traverse`, `map2`, and `map3` follow the same order.

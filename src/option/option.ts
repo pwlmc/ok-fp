@@ -158,17 +158,17 @@ export type Option<T> = {
 	/**
 	 * Pattern matches on the Option, executing different functions based on its state.
 	 *
-	 * @param onNone - Function to execute if Option is None
 	 * @param onSome - Function to execute if Option is Some
+	 * @param onNone - Function to execute if Option is None
 	 * @returns The result of the executed function
 	 *
 	 * @example
 	 * ```typescript
-	 * some(5).match(() => "empty", x => `value: ${x}`) // "value: 5"
-	 * none().match(() => "empty", x => `value: ${x}`)  // "empty"
+	 * some(5).match(x => `value: ${x}`, () => "empty") // "value: 5"
+	 * none().match(x => `value: ${x}`, () => "empty")  // "empty"
 	 * ```
 	 */
-	match: <U>(onNone: () => U, onSome: (value: T) => U) => U;
+	match: <U>(onSome: (value: T) => U, onNone: () => U) => U;
 
 	/**
 	 * Extracts the value from the Option, or returns a fallback value if None.
@@ -224,7 +224,7 @@ export function createOption<T>(optionValue: OptionValue<T>): Option<T> {
 		map: (mapper) =>
 			option.flatMap((value) => createOption({ some: mapper(value) })),
 
-		orElse: (fallback) => option.match(fallback, () => option),
+		orElse: (fallback) => option.match(() => option, fallback),
 
 		ap: function <A, U>(
 			this: Option<(arg: A) => U>,
@@ -232,8 +232,8 @@ export function createOption<T>(optionValue: OptionValue<T>): Option<T> {
 		): Option<U> {
 			return this.flatMap((fn) =>
 				optA.match(
-					() => createOption(NONE),
 					(arg) => createOption({ some: fn(arg) }),
+					() => createOption(NONE),
 				),
 			);
 		},
@@ -248,35 +248,35 @@ export function createOption<T>(optionValue: OptionValue<T>): Option<T> {
 
 		flatMap: <U>(mapper: (value: T) => Option<U>): Option<U> =>
 			option.match(
-				() => forceCast<T, U>(option),
 				(value) => mapper(value),
+				() => forceCast<T, U>(option),
 			),
 
 		tap: (sideEffect) => {
-			option.match(() => {}, sideEffect);
-			return option;
-		},
-
-		tapNone: (sideEffect) => {
 			option.match(sideEffect, () => {});
 			return option;
 		},
 
-		match: <U>(onNone: () => U, onSome: (value: T) => U) =>
+		tapNone: (sideEffect) => {
+			option.match(() => {}, sideEffect);
+			return option;
+		},
+
+		match: <U>(onSome: (value: T) => U, onNone: () => U) =>
 			isSome(optionValue) ? onSome(optionValue.some) : onNone(),
 
-		getOrElse: (fallback) => option.match(fallback, (value) => value),
+		getOrElse: (fallback) => option.match((value) => value, fallback),
 
 		toNullable: () =>
 			option.match(
-				() => null,
 				(value) => value,
+				() => null,
 			),
 
 		toArray: () =>
 			option.match(
-				() => [],
 				(val) => [val],
+				() => [],
 			),
 	};
 

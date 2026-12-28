@@ -183,7 +183,7 @@ export type Result<T, E> = {
 	 *
 	 * ```
 	 */
-	tap: (sideEffect: (value: T) => void) => Result<T, E>;
+	tap: (sideEffect: (value: T) => unknown) => Result<T, E>;
 
 	/**
 	 * Runs a side effect with the Err value. Returns the original Result unchanged.
