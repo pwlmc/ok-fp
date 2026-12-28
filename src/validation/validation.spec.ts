@@ -38,7 +38,7 @@ describe("validation", () => {
 		});
 
 		it("should widen the error type to include the onInvalid error", () => {
-			const result: Validation<string, number> = valid(5).filterOrElse(
+			const result: Validation<number, string> = valid(5).filterOrElse(
 				(n) => n > 3,
 				() => "too small",
 			);
@@ -125,16 +125,16 @@ describe("validation", () => {
 	describe("match", () => {
 		it("should return the mapped valid value", () => {
 			const result = valid(1).match(
-				() => 0,
 				(value) => value + 1,
+				() => 0,
 			);
 			expect(result).toBe(2);
 		});
 
 		it("should return the mapped invalid errors", () => {
 			const result = invalid<string, number>("error").match(
-				(errors) => errors.length,
 				() => 0,
+				(errors) => errors.length,
 			);
 			expect(result).toBe(1);
 		});
@@ -230,7 +230,7 @@ describe("validation", () => {
 
 	describe(
 		"functor laws",
-		functorLawsSpec<Validation<never, number>>({
+		functorLawsSpec<Validation<number, never>>({
 			of: (value) => valid(value),
 			map: (v, mapper) => v.map(mapper),
 			asTag: (v) => v.toObject(),
@@ -239,10 +239,10 @@ describe("validation", () => {
 
 	describe(
 		"applicative laws",
-		applicativeLawsSpec<Validation<never, unknown>>({
+		applicativeLawsSpec<Validation<unknown, never>>({
 			of: (value) => valid(value),
 			ap: (v, arg) =>
-				(v as Validation<never, (arg: unknown) => unknown>).ap(arg),
+				(v as Validation<(arg: unknown) => unknown, never>).ap(arg),
 			asTag: (v) => v.toObject(),
 		}),
 	);

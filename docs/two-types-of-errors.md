@@ -33,7 +33,7 @@ The error channel is for failures only.
 | ------------------ | ------------------------------- | -------------- |
 | `Option<T>`        | none (absence is a valid value) | throw          |
 | `Result<T, E>`     | `Err<E>`                       | throw          |
-| `Validation<E, T>` | `Invalid<E[]>` (accumulated)    | throw          |
+| `Validation<T, E>` | `Invalid<E[]>` (accumulated)    | throw          |
 | `Task<T>`          | none, a `Task` has no failures  | reject `run()` |
 | `TaskResult<T, E>` | `Err<E>`                       | reject `run()` |
 
