@@ -78,12 +78,12 @@ export function map3<A, EA, B, EB, C, EC, D>(
  * // Valid(6)
  * ```
  */
-export function map3<EA, A, EB, B, EC, C, D>(
-	first: Validation<EA, A>,
-	second: Validation<EB, B>,
-	third: Validation<EC, C>,
+export function map3<A, EA, B, EB, C, EC, D>(
+	first: Validation<A, EA>,
+	second: Validation<B, EB>,
+	third: Validation<C, EC>,
 	mapper: (first: A, second: B, third: C) => D,
-): Validation<EA | EB | EC, D>;
+): Validation<D, EA | EB | EC>;
 
 /**
  * Combines three Tasks using a mapping function.

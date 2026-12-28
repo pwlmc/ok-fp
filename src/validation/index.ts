@@ -12,4 +12,4 @@ export const Validation = {
 	traverse,
 };
 
-export type Validation<E, T> = ValidationType<E, T>;
+export type Validation<T, E> = ValidationType<T, E>;

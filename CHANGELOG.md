@@ -6,13 +6,16 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **Breaking:** The type parameters of `Validation` change from `<E, T>` to `<T, E>`, so the success type comes
+  first, as in `Result` and `TaskResult`. `ValidationValue`, `ValidationObject`, and the type parameters of `valid`,
+  `invalid`, `fromResult`, `fromOption`, `sequence`, `traverse`, `map2`, and `map3` follow the same order.
 - **Breaking:** `Either<E, T>` is renamed to `Result<T, E>` and `TaskEither<E, T>` to `TaskResult<T, E>`. The success
   type now comes first. Type parameters of `fromNullable`, `tryCatch`, `fromOption`, `sequence`, `traverse`,
   `fromResult`, `allTaskResults`, `map2`, `map3`, `flatMap2`, and `flatMap3` are reordered the same way.
 - **Breaking:** `left` and `right` are replaced by `err` and `ok`. `taskLeft` and `taskRight` are replaced by
   `taskErr` and `taskOk`.
 - **Breaking:** `mapLeft` and `tapLeft` are renamed to `mapErr` and `tapErr`. `match` now takes the ok handler first,
-  then the error handler, on both `Result` and `TaskResult`.
+  then the error handler, on `Result`, `TaskResult`, and `Validation`.
 - **Breaking:** `Option.fromEither`, `Validation.fromEither`, and `TaskEither.fromEither` are renamed to `fromResult`.
   `allTaskEithers` is renamed to `allTaskResults`.
 - **Breaking:** `Either.toResult()` and `Validation.toResult()` are renamed to `toObject()`.

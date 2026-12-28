@@ -28,7 +28,7 @@ describe("public API", () => {
 		const result: ResultType<number, string> = ok(1);
 		const taskValue: TaskType<number> = task(1);
 		const taskResultValue: TaskResultType<number, never> = taskOk(1);
-		const validation: ValidationType<never, number> = valid(1);
+		const validation: ValidationType<number, never> = valid(1);
 
 		expect(option.toNullable()).toBe(1);
 		expect(result.toObject()).toEqual({ ok: true, value: 1 });
