@@ -282,7 +282,6 @@ export function createTaskResult<T, E>(
 		flatten: function <EE, U>(
 			this: TaskResult<TaskResult<U, EE>, E>,
 		): TaskResult<U, E | EE> {
-			// biome-ignore lint/complexity/noFlatMapIdentity: flatMap here is the custom TaskResult method, not Array.flatMap
 			return this.flatMap((value) => value);
 		},
 

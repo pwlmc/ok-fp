@@ -116,7 +116,6 @@ export function createTask<T>(thunk: TaskValue<T>): Task<T> {
 			t.map((value) => (a: A) => [value, a] as const).ap(taskA),
 
 		flatten: function <U>(this: Task<Task<U>>): Task<U> {
-			// biome-ignore lint/complexity/noFlatMapIdentity: flatMap here is the custom Task method, not Array.flatMap
 			return this.flatMap((value) => value);
 		},
 

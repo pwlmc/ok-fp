@@ -242,7 +242,6 @@ export function createOption<T>(optionValue: OptionValue<T>): Option<T> {
 			option.map((value) => (a: A) => [value, a] as const).ap(optA),
 
 		flatten: function <U>(this: Option<Option<U>>) {
-			// biome-ignore lint/complexity/noFlatMapIdentity: flatMap here is the custom Option method, not Array.flatMap
 			return this.flatMap((value) => value);
 		},
 

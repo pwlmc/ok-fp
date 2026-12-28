@@ -297,7 +297,6 @@ export function createResult<T, E>(value: ResultValue<T, E>): Result<T, E> {
 			result.map((value) => (a: A) => [value, a] as const).ap(resultA),
 
 		flatten: function <EE, U>(this: Result<Result<U, EE>, E>) {
-			// biome-ignore lint/complexity/noFlatMapIdentity: flatMap here is the custom Result method, not Array.flatMap
 			return this.flatMap((value) => value);
 		},
 
