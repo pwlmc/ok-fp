@@ -81,8 +81,8 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- The error mapper of `Either.tryCatch` and `TaskEither.tryCatch` is now an optional second argument. Before, you had to give it.
-  If you omit it, the thrown or rejected value stays `unknown`.
+- The error mapper of `Either.tryCatch` and `TaskEither.tryCatch` is now an optional second
+  argument. Before, you had to give it. If you omit it, the thrown or rejected value stays `unknown`.
 
 ## [0.4.0](https://github.com/pwlmc/okfp/compare/v0.3.0...v0.4.0) - 2026-11-21
 
