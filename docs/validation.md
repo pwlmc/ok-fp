@@ -2,12 +2,12 @@
 description: Learn how to use Validation in TypeScript to accumulate independent errors instead of stopping at the first failure.
 ---
 
-# `Validation<E, T>`
+# `Validation<T, E>`
 
-`Validation<E, T>` represents a computation that can succeed with a value (`Valid`) or fail with **accumulated** errors (`Invalid`).
+`Validation<T, E>` represents a computation that can succeed with a value (`Valid`) or fail with **accumulated** errors (`Invalid`).
 
-- **`Valid<E, T>`** - success, carries a value of type `T`
-- **`Invalid<E, T>`** - failure, carries one or more errors of type `E`
+- **`Valid<T, E>`** - success, carries a value of type `T`
+- **`Invalid<T, E>`** - failure, carries one or more errors of type `E`
 
 ## Result vs Validation: When to Use Which
 
@@ -179,7 +179,7 @@ const result = x.match(
 #### valid
 
 ```ts
-valid<T, E = never>(value: T): Validation<E, T>
+valid<T, E = never>(value: T): Validation<T, E>
 ```
 
 Create a Validation containing a success value.
@@ -196,7 +196,7 @@ valid("hello"); // valid("hello")
 #### invalid
 
 ```ts
-invalid<E, T = never>(error: E): Validation<E, T>
+invalid<E, T = never>(error: E): Validation<T, E>
 ```
 
 Create a Validation containing a single error. The error is wrapped in an array internally.
@@ -213,7 +213,7 @@ invalid(404); // invalid([404])
 #### Validation.fromResult
 
 ```ts
-Validation.fromResult<E, T>(result: Result<T, E>): Validation<E, T>
+Validation.fromResult<T, E>(result: Result<T, E>): Validation<T, E>
 ```
 
 Convert an Result to a Validation. `Ok` becomes `Valid`, `Err` becomes `Invalid` with a single error.
@@ -230,7 +230,7 @@ Validation.fromResult(err("error")); // invalid(["error"])
 #### Validation.fromOption
 
 ```ts
-Validation.fromOption<T, E>(opt: Option<T>, onNone: () => E): Validation<E, T>
+Validation.fromOption<T, E>(opt: Option<T>, onNone: () => E): Validation<T, E>
 ```
 
 Convert an Option to a Validation. `Some` becomes `Valid`, `None` becomes `Invalid` with the provided error.
@@ -249,7 +249,7 @@ Validation.fromOption(none(), () => "missing"); // invalid(["missing"])
 #### map
 
 ```ts
-map<U>(mapper: (value: T) => U): Validation<E, U>
+map<U>(mapper: (value: T) => U): Validation<U, E>
 ```
 
 Transform the Valid value. Invalid is passed through unchanged.
@@ -266,11 +266,11 @@ invalid("error").map((n) => n * 2); // invalid(["error"])
 #### filterOrElse
 
 ```ts
-filterOrElse<F>(predicate: (value: T) => boolean, onInvalid: (value: T) => F): Validation<E | F, T>
+filterOrElse<F>(predicate: (value: T) => boolean, onInvalid: (value: T) => F): Validation<T, E | F>
 filterOrElse<U extends T, F>(
   predicate: (value: T) => value is U,
   onInvalid: (value: T) => F,
-): Validation<E | F, U>
+): Validation<U, E | F>
 ```
 
 Keep the Valid value only if the predicate holds. Returns Invalid with the provided error otherwise. `onInvalid`
@@ -308,7 +308,7 @@ valid<string | undefined>(undefined).filterOrElse(
 #### ap
 
 ```ts
-ap<EE, A, U>(this: Validation<E, (a: A) => U>, arg: Validation<EE, A>): Validation<E | EE, U>
+ap<EE, A, U>(this: Validation<(a: A) => U, E>, arg: Validation<A, EE>): Validation<U, E | EE>
 ```
 
 Apply a function wrapped in a Validation to a value wrapped in a Validation. Unlike `Result.ap`, if both are Invalid **errors are accumulated**.
@@ -327,7 +327,7 @@ invalid("e1").ap(invalid("e2")); // invalid(["e1", "e2"]) ← errors accumulated
 #### zip
 
 ```ts
-zip<EE, A>(valA: Validation<EE, A>): Validation<E | EE, readonly [T, A]>
+zip<EE, A>(valA: Validation<A, EE>): Validation<readonly [T, A], E | EE>
 ```
 
 Combine two Validations into a tuple. If both are Valid, returns Valid with a tuple. If either is Invalid, accumulates all errors.
@@ -345,7 +345,7 @@ invalid("e1").zip(invalid("e2")); // invalid(["e1", "e2"])
 #### tap
 
 ```ts
-tap(sideEffect: (value: T) => void): Validation<E, T>
+tap(sideEffect: (value: T) => void): Validation<T, E>
 ```
 
 Run a side effect if Valid. Returns the original Validation unchanged.
@@ -362,7 +362,7 @@ invalid("err").tap((v) => console.log("value:", v)); // invalid(["err"]), no log
 #### tapInvalid
 
 ```ts
-tapInvalid(sideEffect: (errors: readonly E[]) => void): Validation<E, T>
+tapInvalid(sideEffect: (errors: readonly E[]) => void): Validation<T, E>
 ```
 
 Run a side effect if Invalid. Returns the original Validation unchanged.
@@ -422,7 +422,7 @@ invalid("error").getOrElse(() => 0); // 0
 #### toObject
 
 ```ts
-toObject(): ValidationObject<E, T>
+toObject(): ValidationObject<T, E>
 ```
 
 Convert Validation to a plain object: `{ ok: true, value: T }` or `{ ok: false, errors: readonly E[] }`.
@@ -444,7 +444,7 @@ accumulation of errors from independent inputs.
 #### map2
 
 ```ts
-map2<A, EA, B, EB, C>(valA: Validation<EA, A>, valB: Validation<EB, B>, mapper: (a: A, b: B) => C): Validation<EA | EB, C>
+map2<A, EA, B, EB, C>(valA: Validation<A, EA>, valB: Validation<B, EB>, mapper: (a: A, b: B) => C): Validation<C, EA | EB>
 ```
 
 Combine two Validations with a function. Accumulates all errors from both if either is Invalid.
@@ -461,7 +461,7 @@ map2(invalid("e1"), invalid("e2"), (f, l) => `${f} ${l}`); // invalid(["e1", "e2
 #### map3
 
 ```ts
-map3<A, EA, B, EB, C, EC, D>(valA: Validation<EA, A>, valB: Validation<EB, B>, valC: Validation<EC, C>, mapper: (a: A, b: B, c: C) => D): Validation<EA | EB | EC, D>
+map3<A, EA, B, EB, C, EC, D>(valA: Validation<A, EA>, valB: Validation<B, EB>, valC: Validation<C, EC>, mapper: (a: A, b: B, c: C) => D): Validation<D, EA | EB | EC>
 ```
 
 Combine three Validations with a function. Accumulates all errors from all three if any are Invalid.
@@ -490,8 +490,8 @@ map3(
 
 ```ts
 Validation.sequence<T, E>(
-  validations: readonly Validation<E, T>[],
-): Validation<E, T[]>
+  validations: readonly Validation<T, E>[],
+): Validation<T[], E>
 ```
 
 Convert an array of Validations to a Validation of array. Returns Valid with all values if all are Valid, otherwise accumulates all errors.
@@ -519,8 +519,8 @@ Validation.sequence([
 ```ts
 Validation.traverse<A, B, E>(
   values: readonly A[],
-  mapper: (value: A) => Validation<E, B>,
-): Validation<E, B[]>
+  mapper: (value: A) => Validation<B, E>,
+): Validation<B[], E>
 ```
 
 Conceptually, this combines `map` and `sequence`: `Validation.sequence(values.map(mapper))`. It traverses directly to

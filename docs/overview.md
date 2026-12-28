@@ -44,9 +44,9 @@ ok(25)
   );
 ```
 
-### `Validation<E, T>`
+### `Validation<T, E>`
 
-Like Result, but accumulates **all** errors. Ideal for forms and config. See [`Validation<E, T>`](/validation).
+Like Result, but accumulates **all** errors. Ideal for forms and config. See [`Validation<T, E>`](/validation).
 
 ```ts
 import { invalid, map2 } from "ok-fp";
@@ -112,7 +112,7 @@ console.log(greeting); // "Hello, Foo!" or "User not found"
 Using Effect Data Types makes code easier to reason about:
 
 - **Expected errors are part of the type.** `Option<T>` tells you a value may be absent, and `Result<T, E>`,
-  `Validation<E, T>`, and `TaskResult<T, E>` tell you exactly which failures to expect. The compiler reminds you to
+  `Validation<T, E>`, and `TaskResult<T, E>` tell you exactly which failures to expect. The compiler reminds you to
   handle them. Unexpected errors (bugs) still throw, see [Two Types of Errors](/two-types-of-errors).
 - **Business logic is separated from effect handling.** You write plain functions on `T` and pass them to `map`. Absence
   and expected failures are handled separately from your logic, in one place, and exceptions from code you do not

@@ -44,7 +44,7 @@ export default defineConfig({
 					{ text: "Overview", link: "/overview" },
 					{ text: "Option", docFooterText: "Option&lt;T&gt;", link: "/option" },
 					{ text: "Result", docFooterText: "Result&lt;T, E&gt;", link: "/result" },
-					{ text: "Validation", docFooterText: "Validation&lt;E, T&gt;", link: "/validation" },
+					{ text: "Validation", docFooterText: "Validation&lt;T, E&gt;", link: "/validation" },
 					{ text: "Task", docFooterText: "Task&lt;T&gt;", link: "/task" },
 					{ text: "TaskResult", docFooterText: "TaskResult&lt;T, E&gt;", link: "/task-result" },
 				],

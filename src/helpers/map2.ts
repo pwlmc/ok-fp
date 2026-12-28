@@ -69,11 +69,11 @@ export function map2<A, EA, B, EB, C>(
  * // Valid("John Doe")
  * ```
  */
-export function map2<EA, A, EB, B, C>(
-	first: Validation<EA, A>,
-	second: Validation<EB, B>,
+export function map2<A, EA, B, EB, C>(
+	first: Validation<A, EA>,
+	second: Validation<B, EB>,
 	mapper: (first: A, second: B) => C,
-): Validation<EA | EB, C>;
+): Validation<C, EA | EB>;
 
 /**
  * Combines two Tasks using a mapping function.

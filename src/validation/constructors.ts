@@ -10,10 +10,10 @@ import { createValidation, type Validation } from "./validation.js";
  *
  * @example
  * ```typescript
- * const v = valid(42); // Validation<never, number>
+ * const v = valid(42); // Validation<number, never>
  * ```
  */
-export function valid<T, E = never>(value: T): Validation<E, T> {
+export function valid<T, E = never>(value: T): Validation<T, E> {
 	return createValidation({ valid: value });
 }
 
@@ -25,10 +25,10 @@ export function valid<T, E = never>(value: T): Validation<E, T> {
  *
  * @example
  * ```typescript
- * const v = invalid("Something went wrong"); // Validation<string, never>
+ * const v = invalid("Something went wrong"); // Validation<never, string>
  * ```
  */
-export function invalid<E, T = never>(error: E): Validation<E, T> {
+export function invalid<E, T = never>(error: E): Validation<T, E> {
 	return createValidation({ invalid: [error] });
 }
 
@@ -45,7 +45,7 @@ export function invalid<E, T = never>(error: E): Validation<E, T> {
  * fromResult(err("error")) // Invalid(["error"])
  * ```
  */
-export function fromResult<E, T>(result: Result<T, E>): Validation<E, T> {
+export function fromResult<T, E>(result: Result<T, E>): Validation<T, E> {
 	return result.match(
 		(value) => valid<T, E>(value),
 		(error) => invalid<E, T>(error),
@@ -66,10 +66,10 @@ export function fromResult<E, T>(result: Result<T, E>): Validation<E, T> {
  * fromOption(none(), () => "missing")     // Invalid(["missing"])
  * ```
  */
-export function fromOption<E, T>(
+export function fromOption<T, E>(
 	opt: Option<T>,
 	onNone: () => E,
-): Validation<E, T> {
+): Validation<T, E> {
 	return opt.match(
 		() => invalid<E, T>(onNone()),
 		(value) => valid<T, E>(value),

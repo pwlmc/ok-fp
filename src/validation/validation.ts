@@ -1,6 +1,6 @@
 import type { Valid, ValidationObject, ValidationValue } from "./model.js";
 
-export type Validation<E, T> = {
+export type Validation<T, E> = {
 	/**
 	 * Filters the Valid value based on a predicate function.
 	 * If the predicate fails, returns Invalid with the provided error.
@@ -26,11 +26,11 @@ export type Validation<E, T> = {
 		<U extends T, F>(
 			predicate: (value: T) => value is U,
 			onInvalid: (value: T) => F,
-		): Validation<E | F, U>;
+		): Validation<U, E | F>;
 		<F>(
 			predicate: (value: T) => boolean,
 			onInvalid: (value: T) => F,
-		): Validation<E | F, T>;
+		): Validation<T, E | F>;
 	};
 
 	/**
@@ -40,7 +40,7 @@ export type Validation<E, T> = {
 	 * @param mapper - Function to transform the contained value
 	 * @returns New Validation containing the transformed value, or the same Invalid
 	 */
-	map: <U>(mapper: (value: T) => U) => Validation<E, U>;
+	map: <U>(mapper: (value: T) => U) => Validation<U, E>;
 
 	/**
 	 * Applies a function wrapped in a Validation to a value wrapped in a Validation.
@@ -58,9 +58,9 @@ export type Validation<E, T> = {
 	 * ```
 	 */
 	ap: <EE, A, U>(
-		this: Validation<E, (a: A) => U>,
-		arg: Validation<EE, A>,
-	) => Validation<E | EE, U>;
+		this: Validation<(a: A) => U, E>,
+		arg: Validation<A, EE>,
+	) => Validation<U, E | EE>;
 
 	/**
 	 * Combines this Validation with another Validation into a tuple.
@@ -77,7 +77,7 @@ export type Validation<E, T> = {
 	 * invalid("e1").zip(invalid("e2"))       // Invalid(["e1", "e2"])
 	 * ```
 	 */
-	zip: <EE, A>(valA: Validation<EE, A>) => Validation<E | EE, readonly [T, A]>;
+	zip: <EE, A>(valA: Validation<A, EE>) => Validation<readonly [T, A], E | EE>;
 
 	/**
 	 * Pattern matches on the Validation, executing different functions based on its state.
@@ -106,7 +106,7 @@ export type Validation<E, T> = {
 	 * @param sideEffect - Function to execute with the valid value (return value is ignored)
 	 * @returns The same Validation instance unchanged
 	 */
-	tap: (sideEffect: (value: T) => void) => Validation<E, T>;
+	tap: (sideEffect: (value: T) => void) => Validation<T, E>;
 
 	/**
 	 * Performs a side effect if this Validation is Invalid, returning the original Validation unchanged.
@@ -115,7 +115,7 @@ export type Validation<E, T> = {
 	 * @param sideEffect - Function to execute with the errors array (return value is ignored)
 	 * @returns The same Validation instance unchanged
 	 */
-	tapInvalid: (sideEffect: (errors: readonly E[]) => void) => Validation<E, T>;
+	tapInvalid: (sideEffect: (errors: readonly E[]) => void) => Validation<T, E>;
 
 	/**
 	 * Converts the Validation to a ValidationObject type.
@@ -128,13 +128,13 @@ export type Validation<E, T> = {
 	 * invalid("error").toObject()    // { ok: false, errors: ["error"] }
 	 * ```
 	 */
-	toObject: () => ValidationObject<E, T>;
+	toObject: () => ValidationObject<T, E>;
 };
 
-export function createValidation<E, T>(
-	value: ValidationValue<E, T>,
-): Validation<E, T> {
-	const validation: Validation<E, T> = {
+export function createValidation<T, E>(
+	value: ValidationValue<T, E>,
+): Validation<T, E> {
+	const validation: Validation<T, E> = {
 		filterOrElse: ((
 			predicate: (value: T) => boolean,
 			onInvalid: (value: T) => unknown,
@@ -144,43 +144,43 @@ export function createValidation<E, T>(
 				(v) =>
 					predicate(v)
 						? validation
-						: createValidation<unknown, T>({ invalid: [onInvalid(v)] }),
-			)) as Validation<E, T>["filterOrElse"],
+						: createValidation<T, unknown>({ invalid: [onInvalid(v)] }),
+			)) as Validation<T, E>["filterOrElse"],
 
-		map: <U>(mapper: (value: T) => U): Validation<E, U> =>
+		map: <U>(mapper: (value: T) => U): Validation<U, E> =>
 			validation.match(
-				() => forceCast<E, T, E, U>(validation),
-				(v) => createValidation<E, U>({ valid: mapper(v) }),
+				() => forceCast<T, E, U, E>(validation),
+				(v) => createValidation<U, E>({ valid: mapper(v) }),
 			),
 
 		ap: function <EE, A, U>(
-			this: Validation<E, (a: A) => U>,
-			arg: Validation<EE, A>,
-		): Validation<E | EE, U> {
+			this: Validation<(a: A) => U, E>,
+			arg: Validation<A, EE>,
+		): Validation<U, E | EE> {
 			return this.match(
 				(errors1) =>
 					arg.match(
 						(errors2) =>
-							createValidation<E | EE, U>({
+							createValidation<U, E | EE>({
 								invalid: [...errors1, ...errors2],
 							}),
 						() =>
-							createValidation<E | EE, U>({
+							createValidation<U, E | EE>({
 								invalid: errors1 as readonly (E | EE)[],
 							}),
 					),
 				(fn) =>
 					arg.match(
 						(errors2) =>
-							createValidation<E | EE, U>({
+							createValidation<U, E | EE>({
 								invalid: errors2 as readonly (E | EE)[],
 							}),
-						(v) => createValidation<E | EE, U>({ valid: fn(v) }),
+						(v) => createValidation<U, E | EE>({ valid: fn(v) }),
 					),
 			);
 		},
 
-		zip: <EE, A>(valA: Validation<EE, A>) =>
+		zip: <EE, A>(valA: Validation<A, EE>) =>
 			validation.map((value) => (a: A) => [value, a] as const).ap(valA),
 
 		match: <U>(
@@ -205,7 +205,7 @@ export function createValidation<E, T>(
 		},
 
 		toObject: () =>
-			validation.match<ValidationObject<E, T>>(
+			validation.match<ValidationObject<T, E>>(
 				(errors) => ({ ok: false, errors }),
 				(value) => ({ ok: true, value }),
 			),
@@ -214,10 +214,10 @@ export function createValidation<E, T>(
 	return validation;
 }
 
-function isValid<E, T>(value: ValidationValue<E, T>): value is Valid<T> {
+function isValid<T, E>(value: ValidationValue<T, E>): value is Valid<T> {
 	return typeof value === "object" && "valid" in value;
 }
 
-function forceCast<E, T, EE, TT>(v: Validation<E, T>): Validation<EE, TT> {
-	return v as unknown as Validation<EE, TT>;
+function forceCast<T, E, TT, EE>(v: Validation<T, E>): Validation<TT, EE> {
+	return v as unknown as Validation<TT, EE>;
 }
