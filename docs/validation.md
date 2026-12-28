@@ -345,7 +345,7 @@ invalid("e1").zip(invalid("e2")); // invalid(["e1", "e2"])
 #### tap
 
 ```ts
-tap(sideEffect: (value: T) => void): Validation<T, E>
+tap(sideEffect: (value: T) => unknown): Validation<T, E>
 ```
 
 Run a side effect if Valid. Returns the original Validation unchanged.
@@ -362,7 +362,7 @@ invalid("err").tap((v) => console.log("value:", v)); // invalid(["err"]), no log
 #### tapInvalid
 
 ```ts
-tapInvalid(sideEffect: (errors: readonly E[]) => void): Validation<T, E>
+tapInvalid(sideEffect: (errors: readonly E[]) => unknown): Validation<T, E>
 ```
 
 Run a side effect if Invalid. Returns the original Validation unchanged.

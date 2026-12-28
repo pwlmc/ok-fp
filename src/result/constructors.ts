@@ -115,7 +115,7 @@ export function fromOption<T, E>(
 	onNone: () => E,
 ): Result<T, E> {
 	return opt.match(
-		() => err<E, T>(onNone()),
 		(value) => ok<T, E>(value),
+		() => err<E, T>(onNone()),
 	);
 }

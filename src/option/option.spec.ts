@@ -178,16 +178,16 @@ describe("option", () => {
 	describe("match", () => {
 		it("should return the mapped some", () => {
 			const res = some(1).match(
-				() => 0,
 				(value) => value + 1,
+				() => 0,
 			);
 			expect(res).toBe(2);
 		});
 
 		it("should return the mapped none", () => {
 			const res = none<number>().match(
-				() => 0,
 				(value) => value + 1,
+				() => 0,
 			);
 			expect(res).toBe(0);
 		});
@@ -233,8 +233,8 @@ describe("option", () => {
 
 	const asTag = <T>(value: Option<T>) =>
 		value.match<OptionTag<T>>(
-			() => ({ tag: "NONE" as const }),
 			(some) => ({ tag: "SOME" as const, some }),
+			() => ({ tag: "NONE" as const }),
 		);
 
 	describe(

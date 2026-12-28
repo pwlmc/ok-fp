@@ -71,7 +71,7 @@ export function fromOption<T, E>(
 	onNone: () => E,
 ): Validation<T, E> {
 	return opt.match(
-		() => invalid<E, T>(onNone()),
 		(value) => valid<T, E>(value),
+		() => invalid<E, T>(onNone()),
 	);
 }
