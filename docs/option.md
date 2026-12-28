@@ -11,9 +11,9 @@ description: Learn how to use Option in TypeScript to represent present or absen
 
 ## Why Option?
 
-Nullable values (`null`, `undefined`) are a common source of runtime errors. They're easy to forget, hard to track, and their meaning is often ambiguous - does `null` mean "not found", "not loaded yet", or "explicitly empty"?
+Nullable values (`null`, `undefined`) are a common source of runtime errors. They are easy to forget and hard to track. Their meaning is often ambiguous. Does `null` mean "not found", "not loaded yet", or "explicitly empty"?
 
-`Option` makes absence **explicit and type-safe**. You can't accidentally use a missing value - the compiler forces you to handle both cases.
+`Option` makes absence **explicit and type-safe**. You cannot use a missing value by accident. The compiler forces you to handle both cases.
 
 ```ts
 import { type Option, some, none } from "ok-fp";
