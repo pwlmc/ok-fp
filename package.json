@@ -45,6 +45,7 @@
 		"test": "vitest",
 		"typecheck": "tsc --noEmit",
 		"build": "tsdown  --format esm --dts",
+		"prepublishOnly": "npm run lint && npm run typecheck && vitest run && npm run build",
 		"dev": "tsdown --format esm --dts --watch",
 		"docs:dev": "vitepress dev docs",
 		"docs:build": "vitepress build docs",
