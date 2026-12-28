@@ -6,13 +6,11 @@ description: >-
 
 # Benefits of Effect Data Types
 
-All Effect Data Types in OK-FP share a common API for transforming the data they wrap, with operations like `map` and
-`tap`. The approach is the same whether the value might be missing, might have failed, or has not arrived yet. This
-lets you focus on your core logic. Write it as plain functions on `T`. The Effect Data Type takes care of the effect
-around it.
+All Effect Data Types in OK-FP share one API for transforming the data they wrap, with methods like `map` and `tap`.
+The API is the same whether the value is missing, failed, or not yet available. You write plain functions on `T`. The
+Effect Data Type handles the effect around them.
 
-Below is an example of using `Option<T>`. Notice that `.map` does not have to handle the `null` case, because
-`Option<T>` is an effect that models absence:
+In this `Option<T>` example, `.map` does not handle `null`. `Option<T>` models absence for you:
 
 ```ts
 import { Option } from "ok-fp";
@@ -30,26 +28,25 @@ const greeting = Option.fromNullable(randomNullName()) // produces Option<string
 console.log(greeting); // "Hello, Foo!" or "User not found"
 ```
 
-Using Effect Data Types makes code easier to reason about:
+Effect Data Types make code easier to reason about:
 
-- **Expected errors are part of the type.** `Option<T>` tells you a value may be absent, and `Result<T, E>`,
-  `Validation<T, E>`, and `TaskResult<T, E>` tell you exactly which failures to expect. The compiler reminds you to
-  handle them. Unexpected errors (bugs) still throw. See [Two Types of Errors](/two-types-of-errors).
-- **Business logic stays separate from effect handling.** You write plain functions on `T` and pass them to `map`. You
-  handle absence and expected failures in one place, apart from your logic. You convert exceptions from code you do not
-  control at the boundary with `Result.tryCatch` or `TaskResult.fromPromise`.
-- **The happy path reads top to bottom.** A pipeline of `map` calls does not need an `if` after every step. The first
-  absence or failure short-circuits the rest.
-- **One API to learn.** Once you know `map` on `Option`, you know it on `Result`, `Task`, and the others.
-- **Types are easy to swap as requirements grow.** Move from `Option` to `Result` when you need to say why a value is
-  missing. Move from `Result` to `Validation` when you need to report every error from several independent checks. The
-  code around it barely changes.
-- **Effects are values.** A `Task` is a description you can pass around, store, and combine before anything runs.
+- **Expected errors are in the type.** `Option<T>` tells you a value may be absent. `Result<T, E>`, `Validation<T, E>`,
+  and `TaskResult<T, E>` tell you which failures to expect. The compiler makes you handle them. Bugs still throw. See
+  [Two Types of Errors](/two-types-of-errors).
+- **Business logic stays separate from effect handling.** You pass plain functions to `map` and handle absence and
+  failure in one place. Convert exceptions from code you do not control with `Result.tryCatch` or
+  `TaskResult.fromPromise`.
+- **The happy path reads top to bottom.** A pipeline of `map` calls needs no `if` after each step. The first absence or
+  failure skips the remaining steps.
+- **One API to learn.** `map` works the same on `Option`, `Result`, `Task`, and the other types.
+- **Types are easy to swap.** Move from `Option` to `Result` to say why a value is missing. Move from `Result` to
+  `Validation` to report every error from several independent checks. The code around it barely changes.
+- **Effects are values.** You can pass a `Task` around, store it, and combine it before it runs.
 
 ## Talk: the core concepts
 
-This is a talk by the library's author at the Riga Frontend Meetup. It explains the core concepts behind the library
-and the reasons for its design.
+The library's author gave this talk at the Riga Frontend Meetup. It explains the core concepts and the reasons for the
+design.
 
 <div class="video-wrapper">
   <iframe
